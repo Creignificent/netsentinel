@@ -27,7 +27,7 @@ The dashboard screenshot uses `tests/fixtures/sample-home-scan.json`, which is s
 | File | What it does |
 |---|---|
 | `index.html` | Redirects to `landing.html`. |
-| `landing.html` | The pitch: *"Your router is the front door to your whole house. Have you ever looked at who's standing in it?"* plus a **See my network** button that goes to setup. No scripts. |
+| `landing.html` | The pitch: *"Every device in your home is connected to one box. You've never seen what's on it."* plus a **See my network** button that goes to setup. No scripts. |
 | `setup.html` | Three steps: download the scanner, run one copyable command (Windows or Mac/Linux), open the dashboard. Also has a "Why it's safe" section. Its only script is the Copy buttons. |
 | `dashboard.html` | The real app: Wi-Fi/LAN inventory, Bluetooth inventory, alert feed, and the known-device list. |
 | `helper/netsentinel_scan.py` | The read-only scanner. |
