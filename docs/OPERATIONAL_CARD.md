@@ -1,6 +1,6 @@
 # NetSentinel Operational Card
 **Read-only, local-only home network inventory: Wi-Fi/LAN plus Bluetooth**
-Sponsored by CREIGNIFICENT LLC · Version 1.0.0 · Status: **live at https://netsentinel-five.vercel.app** (static, deployed 2026-11-29 with approval; Git auto-deploy off). The live site serves the files from that deploy; repo changes made after it (including the `--names on` fail-closed scanner fix) reach the site only after a separately approved redeploy.
+Sponsored by CREIGNIFICENT LLC · Version 1.0.0 · Status: **live at https://netsentinel-five.vercel.app** (static production deploy `dpl_GC1rFEr55AKPs59EJj5BbGYzy2Tp`, serving `ff7ad98fd03bb61839e8b01c2e4fa5fdadda1a25`, verified 2026-11-29; Git auto-deploy off). A docs-only change in this repository does not change the live site; it keeps serving the `ff7ad98` files until a separately approved redeploy.
 Standard: repo operational card (locked 2026-11-07) · Lifecycle stage: DEPLOYED. MONITOR is next.
 
 ## Purpose
@@ -43,6 +43,4 @@ The two data sources are the router-facing ARP table (read through the OS) and t
 
 ## Next Secure Step
 1. Terrence runs the manual walkthrough on his home network and records the router-count match (check 1) and a one-hour packet capture (check 2).
-2. The site is already live. With approval, redeploy so the hosted scanner includes the `--names on` fail-closed fix, then check the response headers with `curl -I https://netsentinel-five.vercel.app/` and repeat check 2 against the hosted pages.
-3. Registry: pin `CARD_VERIFIED_AT` to the verified commit in the master registry (pending Terrence's approval).
-4. v2 design review: live updates. The leading option is a loopback-only helper with a strict Host and Origin allowlist, plus a CSP `connect-src` limited to `http://127.0.0.1:<port>`. It would be re-audited before any code ships.
+2. v2 design review: live updates. The leading option is a loopback-only helper with a strict Host and Origin allowlist, plus a CSP `connect-src` limited to `http://127.0.0.1:<port>`. It would be re-audited before any code ships.
