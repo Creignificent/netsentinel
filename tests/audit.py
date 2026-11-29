@@ -25,6 +25,15 @@ HELPER_DIR = ROOT / "helper"
 URL_RE = re.compile(r"\b(?:https?|wss?|ftp)://([^/\s\"'<>)`]+)", re.I)
 LOCAL_HOSTS = {"127.0.0.1", "localhost"}
 
+# Official public-site URLs are allowed only as the content of Open Graph
+# and Twitter Card <meta> tags. Social crawlers require absolute URLs.
+# The pages still cannot load or contact anything off-device.
+OG_META_URLS = frozenset({
+    "https://netsentinel-five.vercel.app/",
+    "https://netsentinel-five.vercel.app/landing.html",
+    "https://netsentinel-five.vercel.app/assets/social/og-card-1200x630.png",
+})
+
 failures = []
 
 
@@ -32,10 +41,31 @@ def fail(msg):
     failures.append(msg)
 
 
+def _surrounding_tag(text, pos):
+    start = text.rfind("<", 0, pos)
+    end = text.find(">", pos)
+    if start < 0 or end < 0:
+        return ""
+    return text[start:end + 1]
+
+
+def is_allowed_og_meta_url(text, pos):
+    """True only for an allowlisted URL inside an og: or twitter: meta tag."""
+    tag = _surrounding_tag(text, pos)
+    if not re.match(r"<meta\b", tag, re.I):
+        return False
+    if not re.search(r"""(?:property|name)\s*=\s*["'](?:og|twitter):[^"']+["']""", tag, re.I):
+        return False
+    content = re.search(r"""content\s*=\s*["']([^"']+)["']""", tag, re.I)
+    return bool(content and content.group(1) in OG_META_URLS)
+
+
 def check_urls(path, text):
     for m in URL_RE.finditer(text):
         host = m.group(1).split(":")[0].lower()
         if host not in LOCAL_HOSTS:
+            if is_allowed_og_meta_url(text, m.start()):
+                continue
             line = text.count("\n", 0, m.start()) + 1
             fail("%s:%d non-local URL: %s" % (path.relative_to(ROOT), line, m.group(0)))
 
