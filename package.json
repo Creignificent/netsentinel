@@ -1,0 +1,9 @@
+{
+  "name": "netsentinel",
+  "private": true,
+  "version": "0.1.0",
+  "description": "NetSentinel — local-only home Wi-Fi and Bluetooth awareness companion. Sponsored by CREIGNIFICENT LLC.",
+  "scripts": {
+    "test": "node tests/run.js"
+  }
+}

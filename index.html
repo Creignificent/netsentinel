@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="NetSentinel is a local-only home Wi-Fi and Bluetooth awareness companion. It stores lists you type yourself and never scans nearby networks.">
+  <title>NetSentinel — Local network awareness</title>
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="app-header">
+      <img src="assets/icon.svg" width="64" height="64" alt="NetSentinel logo: a shield with an eye and Wi-Fi arcs">
+      <div class="brand">
+        <h1>NetSentinel</h1>
+        <p>Local-only Wi-Fi and Bluetooth awareness</p>
+      </div>
+    </header>
+
+    <section class="hero">
+      <p class="pill">Scaffold</p>
+      <p class="pill">No scanning</p>
+      <p class="pill">Stays in this browser</p>
+      <h2>Keep a private list of the networks and devices you already trust.</h2>
+      <p>Add the Wi-Fi names and household devices you know. Use the checklist before you sign in on a new network. NetSentinel cannot see your current Wi-Fi name, cannot discover Bluetooth devices, and does not send your lists anywhere.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="connection-title">
+      <h2 id="connection-title">What this browser can see</h2>
+      <div id="connection-panel"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="checkin-title">
+      <h2 id="checkin-title">Today's check-in</h2>
+      <p class="muted">Ask yourself whether the network on your phone or laptop is one you already trust. Record the answer here. This is a reminder, not a detector.</p>
+      <form id="checkin-form">
+        <fieldset class="choices wide">
+          <legend>How does this connection feel?</legend>
+          <label class="choice"><input type="radio" name="checkin-status" value="trusted"> <span>Trusted — it matches a name I already know</span></label>
+          <label class="choice"><input type="radio" name="checkin-status" value="unsure"> <span>Not sure — I should confirm the name first</span></label>
+          <label class="choice"><input type="radio" name="checkin-status" value="public"> <span>Public or untrusted — treat it carefully</span></label>
+        </fieldset>
+        <label class="field wide" for="checkin-note">Optional note
+          <input type="text" id="checkin-note" name="checkin-note" maxlength="280" placeholder="Cafe on Main, airport terminal, friend's house…">
+        </label>
+        <div class="actions"><button type="submit">Save check-in</button></div>
+        <p class="error" id="checkin-error" role="alert"></p>
+      </form>
+      <p class="advice" id="advice" role="status"></p>
+      <div id="journal-list"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="networks-title">
+      <h2 id="networks-title">Trusted Wi-Fi names</h2>
+      <p class="muted">Type the network names you already use at home, work, or other places you trust. Browsers will not tell a website the SSID you are on, so this list is only as good as what you enter.</p>
+      <form id="network-form" class="grid">
+        <label class="field" for="network-name">Wi-Fi name
+          <input type="text" id="network-name" name="network-name" maxlength="80" required placeholder="HomeNetwork">
+        </label>
+        <label class="field" for="network-notes">Note (optional)
+          <input type="text" id="network-notes" name="network-notes" maxlength="280" placeholder="Upstairs router, guest network…">
+        </label>
+        <div class="actions wide"><button type="submit">Add Wi-Fi name</button></div>
+        <p class="error wide" id="network-error" role="alert"></p>
+      </form>
+      <div id="network-list"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="devices-title">
+      <h2 id="devices-title">Known devices</h2>
+      <p class="muted">List phones, laptops, earbuds, speakers, cameras, and personal trackers that belong to you or your household. When you look at your router's device list or your phone's Bluetooth list, compare it with this roster. NetSentinel does not build that list for you.</p>
+      <form id="device-form" class="grid">
+        <label class="field" for="device-name">Device name
+          <input type="text" id="device-name" name="device-name" maxlength="80" required placeholder="Maya's iPhone">
+        </label>
+        <label class="field" for="device-type">Type
+          <select id="device-type" name="device-type" required>
+            <option value="">Choose a type</option>
+            <option value="phone">Phone</option>
+            <option value="laptop">Laptop</option>
+            <option value="tablet">Tablet</option>
+            <option value="watch">Watch</option>
+            <option value="speaker">Speaker</option>
+            <option value="headphones">Headphones / earbuds</option>
+            <option value="tv">TV / streamer</option>
+            <option value="camera">Camera</option>
+            <option value="tracker">Personal tracker</option>
+            <option value="router">Router / access point</option>
+            <option value="other">Other</option>
+          </select>
+        </label>
+        <label class="field wide" for="device-notes">Note (optional)
+          <input type="text" id="device-notes" name="device-notes" maxlength="280" placeholder="Kids tablet, bedroom camera…">
+        </label>
+        <div class="actions wide"><button type="submit">Add device</button></div>
+        <p class="error wide" id="device-error" role="alert"></p>
+      </form>
+      <div id="device-list"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="hygiene-title">
+      <h2 id="hygiene-title">Home network hygiene</h2>
+      <div class="score-row">
+        <p class="muted">Check off the habits you have already done. These are reminders, not proof that a network is safe.</p>
+        <p id="hygiene-score"></p>
+      </div>
+      <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="hygiene-score"><span id="hygiene-meter"></span></div>
+      <div id="hygiene-list"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="data-title">
+      <h2 id="data-title">Your data</h2>
+      <p class="muted">Everything you enter stays in this browser's local storage. You can download a backup, restore one, or delete it all. There is no account and no server.</p>
+      <div class="actions">
+        <button type="button" id="export-btn" class="secondary">Download backup</button>
+        <label class="file-btn">Import backup<input type="file" id="import-file" accept="application/json,.json"></label>
+        <button type="button" id="wipe-btn" class="danger">Delete local data</button>
+      </div>
+      <p class="error" id="data-error" role="alert"></p>
+    </section>
+
+    <footer class="app-footer">
+      <p>NetSentinel is an educational scaffold. It is not a network scanner, not a security audit, and not a guarantee of safety. It never captures packets, never probes other machines, and never talks to Bluetooth or Wi-Fi hardware.</p>
+      <p>Sponsored by CREIGNIFICENT LLC</p>
+    </footer>
+  </div>
+  <div id="live" class="sr-only" aria-live="polite"></div>
+  <script src="js/netsentinel.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

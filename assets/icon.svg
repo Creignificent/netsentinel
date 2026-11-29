@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="NetSentinel">
+  <title>NetSentinel</title>
+  <rect width="512" height="512" rx="108" fill="#0b0f14"/>
+  <!-- Shield -->
+  <path d="M256 70 L412 138 V268 C412 360 344 422 256 458 C168 422 100 360 100 268 V138 Z"
+        fill="#102018" stroke="#2dd4bf" stroke-width="18" stroke-linejoin="round"/>
+  <!-- Wi-Fi arcs -->
+  <path d="M176 236 C200 204 226 188 256 188 C286 188 312 204 336 236"
+        fill="none" stroke="#3b82f6" stroke-width="16" stroke-linecap="round"/>
+  <path d="M200 268 C218 246 236 236 256 236 C276 236 294 246 312 268"
+        fill="none" stroke="#2dd4bf" stroke-width="16" stroke-linecap="round"/>
+  <!-- Eye -->
+  <path d="M198 318 C220 290 238 278 256 278 C274 278 292 290 314 318 C292 346 274 358 256 358 C238 358 220 346 198 318 Z"
+        fill="#0b0f14" stroke="#2dd4bf" stroke-width="12" stroke-linejoin="round"/>
+  <circle cx="256" cy="318" r="18" fill="#2dd4bf"/>
+  <circle cx="262" cy="312" r="6" fill="#0b0f14"/>
+</svg>
