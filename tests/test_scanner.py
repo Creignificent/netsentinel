@@ -124,6 +124,73 @@ class Rules(unittest.TestCase):
         with self.assertRaises(SystemExit):
             nss.scan(sweep=False, names="off", subnet="8.8.8.0/24")
 
+    # ---- --names: off by default; auto skips quietly; on fails closed ----
+    INFO = {"ip": "192.168.1.50", "network": ipaddress.ip_network("192.168.1.0/24"),
+            "gateway": "192.168.1.1", "interface": "wlan0", "mac": "a4:5e:60:00:00:01"}
+
+    def scan_names(self, names, servers):
+        lookup = mock.MagicMock(return_value="host.lan")
+        sweep = mock.MagicMock(return_value=(0, 0, "icmp-ping"))
+        with mock.patch.object(nss, "SYSTEM", "Linux"), \
+             mock.patch.object(nss, "detect_network", return_value=dict(self.INFO)), \
+             mock.patch.object(nss, "run", return_value=LINUX_NEIGH), \
+             mock.patch.object(nss, "dns_servers", return_value=servers), \
+             mock.patch.object(nss, "ping_sweep", sweep), \
+             mock.patch.object(nss, "reverse_lookup", lookup):
+            try:
+                return nss.scan(sweep=True, names=names), lookup, sweep, None
+            except SystemExit as e:
+                return None, lookup, sweep, e
+
+    def test_names_on_public_resolver_refused_before_any_traffic(self):
+        r, lookup, sweep, err = self.scan_names("on", ["192.168.1.1", "8.8.8.8"])
+        self.assertIsNone(r)
+        self.assertIsNotNone(err)
+        self.assertIsInstance(err.code, str)            # message -> stderr, exit status 1
+        self.assertIn("refusing --names on", err.code)
+        self.assertIn("8.8.8.8", err.code)
+        self.assertNotIn("192.168.1.1", err.code)
+        lookup.assert_not_called()                      # no PTR lookup attempted
+        sweep.assert_not_called()                       # refused before the ping sweep
+
+    def test_names_on_no_resolver_found_refused(self):
+        r, lookup, _, err = self.scan_names("on", [])
+        self.assertIsNotNone(err); self.assertIn("none found", err.code)
+        lookup.assert_not_called()
+
+    def test_names_on_cli_exits_nonzero(self):
+        with mock.patch.object(nss, "dns_servers", return_value=["1.1.1.1"]), \
+             mock.patch.object(nss, "reverse_lookup") as lookup, \
+             mock.patch.object(nss, "ping_sweep") as sweep:
+            with self.assertRaises(SystemExit) as cm:
+                nss.main(["--names", "on", "--no-file"])
+        self.assertNotIn(cm.exception.code, (0, None))
+        lookup.assert_not_called(); sweep.assert_not_called()
+
+    def test_names_on_local_resolver_allowed(self):
+        r, lookup, _, err = self.scan_names("on", ["192.168.1.1", "127.0.0.53", "fe80::1%wlan0"])
+        self.assertIsNone(err)
+        self.assertEqual(r["names"], "on")
+        self.assertTrue(lookup.called)
+        self.assertEqual(dict((d["ip"], d["hostname"]) for d in r["devices"])["192.168.1.1"], "host.lan")
+
+    def test_names_auto_unchanged(self):
+        r, lookup, _, err = self.scan_names("auto", ["8.8.8.8"])
+        self.assertIsNone(err)                          # auto never exits
+        self.assertEqual(r["names"], "off")
+        lookup.assert_not_called()
+        self.assertTrue(any("Hostnames skipped" in n for n in r["notes"]))
+        r, lookup, _, err = self.scan_names("auto", ["192.168.1.1"])
+        self.assertIsNone(err); self.assertEqual(r["names"], "on"); self.assertTrue(lookup.called)
+
+    def test_names_off_and_default_never_look_up(self):
+        r, lookup, _, err = self.scan_names("off", ["8.8.8.8"])
+        self.assertIsNone(err); self.assertEqual(r["names"], "off"); lookup.assert_not_called()
+        with mock.patch.object(nss, "scan", return_value={}) as sc, \
+             mock.patch("builtins.print"), mock.patch.object(nss.sys, "stderr"):
+            nss.main(["--no-file"])                     # no --names given
+        self.assertEqual(sc.call_args.kwargs["names"], "off")
+
     def test_no_server_in_scanner(self):
         self.assertFalse(hasattr(nss, "make_handler"))
         self.assertNotIn("http.server", (ROOT / "helper" / "netsentinel_scan.py").read_text())

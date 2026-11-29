@@ -12,17 +12,18 @@ What it does
      If no `ping` command exists it sends one empty UDP packet to port 9 of
      each LOCAL address instead, which makes the OS fill in the ARP table.
   3. Reads the ARP / neighbor table (`ip neigh`, `arp -an`, `arp -a`).
-  4. Device name lookups (reverse DNS) are OFF by default. They run only if
-     you pass --names on, or --names auto (and then only when every configured
-     DNS server is a private/loopback address).
+  4. Device name lookups (reverse DNS) are OFF by default. --names auto and
+     --names on both use them only when every configured DNS server is a
+     private/loopback/link-local address. --names auto quietly skips names
+     otherwise; --names on refuses to run (exits with an error) otherwise.
   5. Prints the JSON to the screen AND saves it as netsentinel-scan.json in
      the current folder (change with --out). Load that file in dashboard.html.
 
 What it never does
   - No router admin login, no router API calls, no settings changes.
   - No internet traffic: only pings to your own private /24. PTR / hostname
-     lookups run only if you explicitly pass --names on (or --names auto when
-     the DNS server is private/loopback).
+     lookups run only if you pass --names on or --names auto, and only when
+     every DNS server is inside your home network (private/loopback/link-local).
   - No server, no open ports, no downloads (the vendor table is inline).
   - The only thing it writes is the one JSON file you asked for.
   - Python 3.8+ standard library only. Windows, macOS, Linux.
@@ -31,8 +32,8 @@ Usage
   python3 netsentinel_scan.py                 # scan, print JSON, save netsentinel-scan.json
                                               # (name lookups off by default)
   python3 netsentinel_scan.py --no-sweep      # only read the existing ARP table (faster)
-  python3 netsentinel_scan.py --names on      # also do reverse DNS
-  python3 netsentinel_scan.py --names auto    # reverse DNS only if the DNS server is local
+  python3 netsentinel_scan.py --names on      # reverse DNS; refuses to run if any DNS server is not local
+  python3 netsentinel_scan.py --names auto    # reverse DNS only if every DNS server is local, else skip
   python3 netsentinel_scan.py --out scan.json # save somewhere else
   (On Windows use `py netsentinel_scan.py`.)
 """
@@ -364,8 +365,27 @@ def reverse_lookup(ip, timeout=1.5):
 # --------------------------------------------------------------------------
 # One full scan
 # --------------------------------------------------------------------------
+def check_names_allowed(names):
+    """Decide reverse DNS before any network activity. Returns (use_names, note).
+    'on' fails closed: if any DNS server is outside the home network, exit
+    with an error rather than send PTR queries (or silently drop names)."""
+    if names not in ("on", "auto"):
+        return False, None
+    servers = dns_servers()
+    if resolver_is_local(servers):
+        return True, None
+    outside = [s for s in servers if not resolver_is_local([s])]
+    where = ", ".join(outside) or "none found"
+    if names == "on":
+        raise SystemExit("refusing --names on: DNS server %s is outside your home network; "
+                         "names would leave your network. Run without --names, or use a "
+                         "DNS server on your home network (for example your router)." % where)
+    return False, ("Hostnames skipped: DNS server is not on the local network (%s)." % where)
+
+
 def scan(sweep=True, names="off", subnet=None):
     notes = []
+    use_names, names_note = check_names_allowed(names)   # before any traffic
     net_info = detect_network()
     if subnet:
         network = ipaddress.ip_network(subnet, strict=False)
@@ -394,13 +414,8 @@ def scan(sweep=True, names="off", subnet=None):
     elif not sweep:
         notes.append("Ping sweep disabled (--no-sweep); only devices already in the ARP table are listed.")
 
-    use_names = names == "on"
-    if names == "auto":
-        servers = dns_servers()
-        use_names = resolver_is_local(servers)
-        if not use_names:
-            notes.append("Hostnames skipped: DNS server is not on the local network (%s). Use --names on to override."
-                         % (", ".join(servers) or "none found"))
+    if names_note:
+        notes.append(names_note)
 
     seen = {}
     for ip, raw_mac, state in read_neighbors():
@@ -466,7 +481,9 @@ def main(argv=None):
     p.add_argument("--no-file", action="store_true", help="print JSON only, do not save a file")
     p.add_argument("--no-sweep", action="store_true", help="do not ping the local /24 first")
     p.add_argument("--names", choices=["auto", "on", "off"], default="off",
-                   help="reverse DNS: off = never (default); on = always; auto = only if the DNS server is local")
+                   help="reverse DNS: off = never (default); auto = only if every DNS server is "
+                        "private/loopback/link-local, else skip; on = same check, but refuse to run "
+                        "(non-zero exit) if any DNS server is outside your home network")
     p.add_argument("--subnet", help="override the detected private subnet, e.g. 192.168.1.0/24")
     args = p.parse_args(argv)
 
