@@ -1,9 +1,12 @@
 {
   "name": "netsentinel",
   "private": true,
-  "version": "0.1.0",
-  "description": "NetSentinel — local-only home Wi-Fi and Bluetooth awareness companion. Sponsored by CREIGNIFICENT LLC.",
+  "version": "1.0.0",
+  "description": "NetSentinel — read-only, local-only home network inventory (Wi-Fi/LAN scan + Web Bluetooth). Sponsored by CREIGNIFICENT LLC.",
+  "license": "MIT",
   "scripts": {
-    "test": "node tests/run.js"
+    "test": "python3 tests/audit.py && python3 tests/csp_hash.py && node tests/logic.test.js && python3 tests/test_scanner.py",
+    "test:e2e": "node tests/e2e_headless.mjs",
+    "csp:update": "python3 tests/csp_hash.py --write"
   }
 }

@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Trust boundary, enforced by the browser: connect-src 'none' means this page
+     cannot make ANY network request (no fetch, XHR, WebSocket or beacon). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yQzlb813+ApBczxJbt5buc+6Ue7V3js6nREe3E2P/XM='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>NetSentinel Dashboard — Read-only home network inventory</title>
+<style>
+:root{--bg:#07090c;--panel:#0e1318;--panel2:#121a21;--line:#1c2731;--text:#e6edf3;--muted:#8b98a5;--accent:#14b8a6;--accent2:#0d9488;--red:#f43f5e;--amber:#f59e0b;--green:#22c55e}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:7px 12px}
+button:hover:not(:disabled){border-color:var(--accent)}
+button.primary{background:var(--accent2);border-color:var(--accent);color:#fff;font-weight:600}
+button:disabled{cursor:not-allowed;opacity:.45}
+button.small{padding:3px 9px;font-size:12px}
+header.top{display:flex;align-items:center;gap:14px;padding:12px 22px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#0b1116,#07090c)}
+header.top .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;letter-spacing:.2px}
+header.top .brand small{display:block;font-weight:400;font-size:11px;color:var(--muted);letter-spacing:.3px}
+.banner{flex:1;display:flex;justify-content:center}
+.banner span{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;border:1px solid rgba(20,184,166,.45);background:rgba(20,184,166,.09);color:#99f6e4;font-weight:600;font-size:13px}
+.banner span::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent)}
+.gear{background:none;border:none;color:var(--muted);padding:6px}
+.gear:hover{color:var(--accent)}
+main{padding:18px 22px;max-width:1400px;margin:0 auto}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.status{margin-left:auto;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:#475569;display:inline-block}
+.dot.ok{background:var(--green)}.dot.err{background:var(--red)}.dot.busy{background:var(--amber)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat b{display:block;font-size:24px}
+.stat span{color:var(--muted);font-size:12px}
+.stat.warn b{color:var(--red)}
+.tabs{display:none;gap:8px;margin-bottom:10px}
+.tabs button[aria-selected="true"]{border-color:var(--accent);color:#99f6e4}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;min-height:200px}
+.panel h2{margin:0 0 4px;font-size:15px;display:flex;align-items:center;gap:8px}
+.panel .sub{color:var(--muted);font-size:12px;margin-bottom:12px}
+.cards{display:flex;flex-direction:column;gap:9px}
+.card{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:start;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:var(--panel2)}
+.card.new{border-color:rgba(244,63,94,.55);background:linear-gradient(90deg,rgba(244,63,94,.08),var(--panel2) 40%)}
+.ico{width:40px;height:40px;border-radius:10px;background:rgba(20,184,166,.1);display:flex;align-items:center;justify-content:center;font-size:20px}
+.card.new .ico{background:rgba(244,63,94,.12)}
+.name{font-weight:600;font-size:14px;word-break:break-word}
+.meta{color:var(--muted);font-size:12px;display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:3px}
+.meta code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:#cbd5e1;font-size:11.5px}
+.right{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.badge{font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap}
+.badge.known{background:rgba(34,197,94,.12);color:#86efac;border:1px solid rgba(34,197,94,.35)}
+.badge.new{background:rgba(244,63,94,.15);color:#fda4af;border:1px solid rgba(244,63,94,.5)}
+.badge.ignored{background:rgba(245,158,11,.12);color:#fcd34d;border:1px solid rgba(245,158,11,.4)}
+.tag{font-size:10.5px;color:#99f6e4;border:1px solid rgba(20,184,166,.35);border-radius:6px;padding:1px 6px}
+.actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.bars{display:inline-flex;gap:2px;align-items:flex-end;height:12px;vertical-align:middle}
+.bars i{width:3px;background:#334155;border-radius:1px}
+.bars i.on{background:var(--accent)}
+.empty{color:var(--muted);border:1px dashed var(--line);border-radius:11px;padding:18px;text-align:center;font-size:13px}
+.notice{border:1px solid var(--line);border-left:3px solid var(--amber);background:rgba(245,158,11,.06);padding:10px 12px;border-radius:8px;font-size:12.5px;color:#e2e8f0;margin-bottom:10px}
+.notice.err{border-left-color:var(--red);background:rgba(244,63,94,.07)}
+.notice code{font-family:ui-monospace,Consolas,monospace;background:#0b1015;padding:1px 5px;border-radius:4px}
+section.alerts{margin-top:16px}
+.feed{display:flex;flex-direction:column;gap:6px}
+.alert{display:grid;grid-template-columns:150px 1fr auto;gap:12px;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+.alert.open{border-left:3px solid var(--red)}
+.alert.resolved{opacity:.6}
+.alert time{color:var(--muted);font-size:12px;font-family:ui-monospace,Consolas,monospace}
+.alert .why{color:var(--muted)}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;max-width:560px;width:92%}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h3{margin-top:0}
+textarea{width:100%;min-height:160px;background:#0b1015;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font:12px ui-monospace,Consolas,monospace}
+.row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}
+footer{border-top:1px solid var(--line);margin-top:24px;padding:14px 22px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+footer strong{color:#cbd5e1;letter-spacing:.5px}
+@media (max-width:900px){.grid{grid-template-columns:1fr}.tabs{display:flex}.grid [data-hidden="true"]{display:none}.stats{grid-template-columns:repeat(2,1fr)}.banner{display:none}.alert{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg width="40" height="40" viewBox="0 0 512 512" role="img" aria-label="NetSentinel logo">
+      <rect width="512" height="512" rx="108" fill="#0b0f14"/>
+      <path d="M256 70 L412 138 V268 C412 360 344 422 256 458 C168 422 100 360 100 268 V138 Z" fill="#102018" stroke="#2dd4bf" stroke-width="18" stroke-linejoin="round"/>
+      <path d="M176 236 C200 204 226 188 256 188 C286 188 312 204 336 236" fill="none" stroke="#3b82f6" stroke-width="16" stroke-linecap="round"/>
+      <path d="M200 268 C218 246 236 236 256 236 C276 236 294 246 312 268" fill="none" stroke="#2dd4bf" stroke-width="16" stroke-linecap="round"/>
+      <path d="M198 318 C220 290 238 278 256 278 C274 278 292 290 314 318 C292 346 274 358 256 358 C238 358 220 346 198 318 Z" fill="#0b0f14" stroke="#2dd4bf" stroke-width="12" stroke-linejoin="round"/>
+      <circle cx="256" cy="318" r="18" fill="#2dd4bf"/><circle cx="262" cy="312" r="6" fill="#0b0f14"/>
+    </svg>
+    <div>NetSentinel<small>Home network inventory · v1</small></div>
+  </div>
+  <div class="banner"><span id="trust-banner">Read-only. Local only. Nothing leaves this device.</span></div>
+  <button class="gear" id="gear" title="Settings" aria-label="Settings">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+  </button>
+</header>
+
+<main>
+  <div class="toolbar">
+    <button class="primary" id="btn-scan">Load scan file</button>
+    <input type="file" id="scan-file" accept=".json,application/json" hidden>
+    <button id="btn-import">Paste scan JSON</button>
+    <button id="btn-bt">Add Bluetooth device</button>
+    <a href="setup.html" style="color:#5eead4;font-size:13px">How do I get a scan file?</a>
+    <div class="status"><span class="dot" id="helper-dot"></span><span id="helper-status">No scan loaded · v1: manual refresh (re-run the scanner)</span></div>
+  </div>
+  <div id="messages"></div>
+
+  <div class="stats">
+    <div class="stat"><b id="st-wifi">0</b><span id="st-wifi-sub">Wi-Fi / LAN devices</span></div>
+    <div class="stat"><b id="st-bt">0</b><span>Bluetooth devices</span></div>
+    <div class="stat warn"><b id="st-new">0</b><span>Unrecognized</span></div>
+    <div class="stat warn"><b id="st-alerts">0</b><span>Open alerts</span></div>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tab-wifi" aria-selected="true">Wi-Fi</button>
+    <button role="tab" id="tab-bt" aria-selected="false">Bluetooth</button>
+  </div>
+
+  <div class="grid">
+    <section class="panel" id="panel-wifi">
+      <h2>📶 Wi-Fi &amp; LAN inventory</h2>
+      <div class="sub" id="wifi-sub">No scan yet. Run netsentinel_scan.py (see setup.html), then click “Load scan file”.</div>
+      <div class="cards" id="wifi-list"></div>
+    </section>
+    <section class="panel" id="panel-bt">
+      <h2>🔵 Bluetooth inventory</h2>
+      <div class="sub" id="bt-sub">Browsers cannot scan Bluetooth in the background. Add devices one at a time from your browser's chooser.</div>
+      <div id="bt-support"></div>
+      <div class="cards" id="bt-list"></div>
+    </section>
+  </div>
+
+  <section class="panel alerts">
+    <h2>🔔 Alert feed</h2>
+    <div class="sub">Alerts are suggestions. Reviewing one only lets you mark the device known or ignore it.</div>
+    <div class="feed" id="feed"></div>
+  </section>
+</main>
+
+<footer>
+  <span><strong>Sponsored by CREIGNIFICENT LLC</strong></span>
+  <span>Read-only. No settings changed. No data sent. Everything is stored in this browser's localStorage.</span>
+</footer>
+
+<dialog id="dlg-import">
+  <h3>Paste or import a scan</h3>
+  <p class="sub">Run <code>python3 netsentinel_scan.py</code> and paste what it prints here, or pick the saved <code>netsentinel-scan.json</code>. The file is read inside this browser; nothing is uploaded.</p>
+  <textarea id="import-text" placeholder='{"tool":"netsentinel-scan", ...}'></textarea>
+  <input type="file" id="import-file" accept=".json,application/json">
+  <div class="row"><button id="import-cancel">Cancel</button><button class="primary" id="import-ok">Load scan</button></div>
+</dialog>
+
+<dialog id="dlg-review">
+  <h3 id="review-title">Review alert</h3>
+  <p id="review-body" class="sub"></p>
+  <p class="sub">NetSentinel cannot block, disconnect or unpair anything. Your only choices are below, and each asks you to confirm.</p>
+  <div class="row">
+    <button disabled title="Not available: read-only by design">Block (Not available: read-only by design)</button>
+    <button id="review-cancel">Cancel</button>
+    <button id="review-ignore">Ignore</button>
+    <button class="primary" id="review-known">Mark as known</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-settings">
+  <h3>Settings</h3>
+  <p class="sub">All NetSentinel data lives in this browser's localStorage under the key <code>netsentinel.v1</code>.</p>
+  <div class="row" style="justify-content:flex-start">
+    <button id="set-export">Export known list (.json download)</button>
+    <button id="set-clear">Clear all local data…</button>
+  </div>
+  <p class="sub" style="margin-top:14px">Router settings: <em>Not available: read-only by design.</em> NetSentinel has no code that can log in to or change your router.</p>
+  <div class="row"><button id="set-close">Close</button></div>
+</dialog>
+
+<script>
+"use strict";
+// ==LOGIC-START== (pure functions; unit-tested by tests/logic.test.js)
+var NS = (function () {
+  var STORE_KEY = "netsentinel.v1";
+  var MAX_ALERTS = 300;
+
+  function emptyState() {
+    return { version: 1, seeded: { wifi: false, bt: false }, known: {}, ignored: {}, labels: {},
+             alerts: [], lastWifi: null, bt: {} };
+  }
+
+  function wifiKey(d) { return "wifi:" + (d.mac || ("ip-" + d.ip)); }
+  function btKey(d) { return "bt:" + d.id; }
+
+  var WIFI_TYPES = [
+    [/router|gateway/i, "router", "📡"], [/iphone|android|galaxy|pixel|phone/i, "phone", "📱"],
+    [/ipad|tablet|kindle|fire-?hd/i, "tablet", "📱"],
+    [/\btv\b|-tv|roku|bravia|chromecast|fire-?tv|appletv|apple-tv|shield/i, "tv", "📺"],
+    [/cam|wyze|ring|arlo|blink|eufy/i, "camera", "📷"],
+    [/plug|espressif|tasmota|shelly|kasa|switch|bulb|hue|signify/i, "smart-home", "🔌"],
+    [/sonos|echo|homepod|speaker|amazon/i, "speaker", "🔊"],
+    [/printer|epson|brother|canon|laserjet/i, "printer", "🖨️"],
+    [/nintendo|xbox|playstation|ps[45]/i, "console", "🎮"],
+    [/macbook|laptop|desktop|\bpc\b|dell|\bhp\b|lenovo|thinkpad|intel|microsoft|imac|windows/i, "computer", "💻"],
+    [/raspberry/i, "mini-computer", "🧩"], [/vmware|virtualbox|virtual/i, "virtual-machine", "🗄️"]
+  ];
+  var BT_TYPES = [
+    [/airpods|buds|earbud|jabra|beats|pods|wf-|galaxy buds/i, "earbuds", "🎧"],
+    [/headphone|wh-|qc\d|bose|sennheiser|headset/i, "headphones", "🎧"],
+    [/jbl|speaker|boom|sonos|soundlink|ue |flip|charge/i, "speaker", "🔊"],
+    [/tile|airtag|smarttag|chipolo|tracker/i, "tracker", "📍"],
+    [/keyboard|k380|k780|keys/i, "keyboard", "⌨️"], [/mouse|mx |trackpad/i, "mouse", "🖱️"],
+    [/watch|fitbit|garmin|band|whoop|oura/i, "wearable", "⌚"],
+    [/iphone|pixel|galaxy|phone/i, "phone", "📱"], [/tv|roku|fire/i, "tv", "📺"],
+    [/car|ford|toyota|honda|tesla|sync/i, "car", "🚗"]
+  ];
+
+  function guess(table, text, fallback, icon) {
+    for (var i = 0; i < table.length; i++) if (table[i][0].test(text || "")) return { type: table[i][1], icon: table[i][2] };
+    return { type: fallback, icon: icon };
+  }
+
+  function guessWifiType(d) {
+    if (d.role === "router") return { type: "router", icon: "📡" };
+    if (d.role === "this-computer") return { type: "this computer", icon: "💻" };
+    return guess(WIFI_TYPES, (d.hostname || "") + " " + (d.vendor || ""), "unknown", "❔");
+  }
+  function guessBtType(name) { return guess(BT_TYPES, name || "", "bluetooth device", "🔵"); }
+
+  function str(v, max) { return (typeof v === "string") ? v.slice(0, max || 200) : null; }
+
+  // Validate + normalize scanner JSON (from a loaded file or a paste).
+  function normalizeScan(payload) {
+    if (!payload || typeof payload !== "object") throw new Error("Not a JSON object.");
+    if (payload.tool !== "netsentinel-scan") throw new Error("This is not NetSentinel scan output (missing tool: netsentinel-scan).");
+    if (!Array.isArray(payload.devices)) throw new Error("Scan has no devices list.");
+    var devices = [];
+    payload.devices.slice(0, 1024).forEach(function (d) {
+      if (!d || typeof d !== "object") return;
+      var ip = str(d.ip, 45); if (!ip || !/^[0-9.]+$/.test(ip)) return;
+      var mac = str(d.mac, 17); if (mac && !/^[0-9a-f]{2}(:[0-9a-f]{2}){5}$/i.test(mac)) mac = null;
+      var dev = { source: "wifi", ip: ip, mac: mac ? mac.toLowerCase() : null, vendor: str(d.vendor, 80) || "Unknown vendor",
+                  hostname: str(d.hostname, 120), randomized: !!d.randomized_mac,
+                  role: ["router", "this-computer"].indexOf(d.role) >= 0 ? d.role : "device" };
+      dev.key = wifiKey(dev);
+      var g = guessWifiType(dev); dev.type = g.type; dev.icon = g.icon;
+      devices.push(dev);
+    });
+    return { scannedAt: str(payload.scanned_at, 40), subnet: str(payload.subnet, 40), gateway: str(payload.gateway, 45),
+             notes: Array.isArray(payload.notes) ? payload.notes.map(function (n) { return str(n, 300); }).filter(Boolean) : [],
+             sweepMethod: str(payload.sweep_method, 30), devices: devices };
+  }
+
+  function displayName(state, d) {
+    if (state.labels[d.key]) return state.labels[d.key];
+    if (d.source === "bt") return d.name || "Unnamed Bluetooth device";
+    if (d.role === "router") return "Router / gateway";
+    if (d.role === "this-computer") return "This computer" + (d.hostname ? " (" + d.hostname + ")" : "");
+    if (d.hostname) return d.hostname;
+    if (d.vendor && d.vendor !== "Unknown vendor" && !d.randomized) return d.vendor + " device";
+    return d.randomized ? "Device with a private MAC" : "Unidentified device";
+  }
+
+  function statusOf(state, key) {
+    if (state.known[key]) return "known";
+    if (state.ignored[key]) return "ignored";
+    return "new";
+  }
+
+  function hasOpenAlert(state, key) {
+    return state.alerts.some(function (a) { return a.key === key && a.status === "open"; });
+  }
+
+  function reasonFor(d) {
+    if (d.source === "bt") return "Bluetooth device not on your known list.";
+    var r = "New device on your network — not on your known list";
+    if (d.randomized) r += " (uses a private MAC, common for phones)";
+    else if (d.vendor && d.vendor !== "Unknown vendor") r += " (maker: " + d.vendor + ")";
+    return r + ".";
+  }
+
+  function addAlert(state, d, reason, now) {
+    state.alerts.unshift({ id: "a" + now + "-" + Math.random().toString(36).slice(2, 8), key: d.key,
+      name: displayName(state, d), source: d.source, ts: now, reason: reason, status: "open", resolvedAt: null });
+    if (state.alerts.length > MAX_ALERTS) state.alerts.length = MAX_ALERTS;
+  }
+
+  // Core rule: first scan per source seeds every device as known;
+  // later scans flag unknown devices and raise one open alert each.
+  function applyScan(state, source, devices, now) {
+    var created = [];
+    if (!state.seeded[source]) {
+      devices.forEach(function (d) { state.known[d.key] = { name: displayName(state, d), since: now, source: source }; });
+      state.seeded[source] = true;
+      return { seeded: true, created: created };
+    }
+    devices.forEach(function (d) {
+      if (state.known[d.key] || state.ignored[d.key] || hasOpenAlert(state, d.key)) return;
+      addAlert(state, d, reasonFor(d), now);
+      created.push(d.key);
+    });
+    return { seeded: false, created: created };
+  }
+
+  function markKnown(state, key, name, now) {
+    delete state.ignored[key];
+    state.known[key] = { name: name || key, since: now, source: key.split(":")[0] };
+    state.alerts.forEach(function (a) { if (a.key === key && a.status === "open") { a.status = "known"; a.resolvedAt = now; } });
+  }
+
+  function markUnknown(state, d, now) {
+    delete state.known[d.key];
+    delete state.ignored[d.key];
+    if (!hasOpenAlert(state, d.key)) addAlert(state, d, "You marked this device as unknown.", now);
+  }
+
+  function reviewAlert(state, alertId, action, now) {
+    if (action !== "known" && action !== "ignore") throw new Error("Only 'known' or 'ignore' are allowed.");
+    var a = state.alerts.filter(function (x) { return x.id === alertId; })[0];
+    if (!a || a.status !== "open") return false;
+    if (action === "known") markKnown(state, a.key, a.name, now);
+    else {
+      state.ignored[a.key] = { since: now };
+      state.alerts.forEach(function (x) { if (x.key === a.key && x.status === "open") { x.status = "ignored"; x.resolvedAt = now; } });
+    }
+    return true;
+  }
+
+  function btDeviceList(state) {
+    return Object.keys(state.bt).map(function (k) { return state.bt[k]; });
+  }
+
+  function mergeInventory(state) {
+    var wifi = state.lastWifi ? state.lastWifi.devices : [];
+    return wifi.concat(btDeviceList(state)).map(function (d) {
+      return Object.assign({}, d, { status: statusOf(state, d.key), display: displayName(state, d) });
+    });
+  }
+
+  function signalBars(rssi) {
+    if (typeof rssi !== "number") return 0;
+    if (rssi >= -60) return 4; if (rssi >= -70) return 3; if (rssi >= -80) return 2; return 1;
+  }
+
+  function truncMac(mac) { return mac ? mac.slice(0, 8) + ":…:" + mac.slice(-5) : "not reported"; }
+
+  return { STORE_KEY: STORE_KEY, emptyState: emptyState, normalizeScan: normalizeScan,
+           applyScan: applyScan, markKnown: markKnown, markUnknown: markUnknown, reviewAlert: reviewAlert,
+           mergeInventory: mergeInventory, statusOf: statusOf, displayName: displayName, guessBtType: guessBtType,
+           guessWifiType: guessWifiType, btKey: btKey, signalBars: signalBars, truncMac: truncMac };
+})();
+// ==LOGIC-END==
+
+// ---------------------------------------------------------------------------
+// UI layer. All rendering uses textContent (never innerHTML with data).
+// This file makes NO network calls. Scans arrive as a local file or paste.
+// ---------------------------------------------------------------------------
+(function () {
+  var state = load();
+  var btHandles = {};   // live BluetoothDevice objects for this session only
+
+  function load() {
+    try {
+      var s = JSON.parse(localStorage.getItem(NS.STORE_KEY) || "null");
+      if (s && s.version === 1) return Object.assign(NS.emptyState(), s);
+    } catch (e) { /* corrupted storage: start fresh */ }
+    return NS.emptyState();
+  }
+  function save() { localStorage.setItem(NS.STORE_KEY, JSON.stringify(state)); }
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined && text !== null) e.textContent = String(text);
+    return e;
+  }
+  function fmtTime(ts) { var d = new Date(ts); return d.toLocaleDateString() + " " + d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); }
+
+  function message(text, kind, codeText) {
+    var box = $("messages"); box.textContent = "";
+    if (!text) return;
+    var n = el("div", "notice" + (kind === "err" ? " err" : ""), text);
+    if (codeText) { n.appendChild(document.createTextNode(" ")); n.appendChild(el("code", null, codeText)); }
+    box.appendChild(n);
+  }
+  function helperStatus(kind, text) { $("helper-dot").className = "dot " + kind; $("helper-status").textContent = text; }
+
+  function ingestScan(payload, via) {
+    var scan = NS.normalizeScan(payload);
+    state.lastWifi = scan;
+    var res = NS.applyScan(state, "wifi", scan.devices, Date.now());
+    save(); render();
+    var excl = scan.devices.filter(function (d) { return d.role !== "router"; }).length;
+    var msg = (res.seeded ? "First scan saved: all " + scan.devices.length + " devices were added to your known list. " :
+               res.created.length ? res.created.length + " new device(s) found — see the alert feed. " : "No new devices since your last check. ")
+              + "Found " + scan.devices.length + " device(s) on " + (scan.subnet || "your network") + " (" + excl + " not counting the router) via " + via + ".";
+    if (scan.notes.length) msg += " Note: " + scan.notes.join(" ");
+    message(msg, res.created.length ? "err" : "");
+  }
+
+  function readLocalFile(file, done) {
+    if (!file) return;
+    if (file.size > 5000000) { alert("That file is too large to be a NetSentinel scan."); return; }
+    var reader = new FileReader();   // reads the file inside this browser only
+    reader.onload = function () { done(String(reader.result)); };
+    reader.readAsText(file);
+  }
+  function loadText(text, via) {
+    try {
+      ingestScan(JSON.parse(text), via);
+      helperStatus("ok", "Scan loaded · v1: manual refresh (re-run the scanner for new results)");
+      return true;
+    } catch (e) {
+      helperStatus("err", "Could not read that scan");
+      message("Could not load that scan: " + e.message + " Run the scanner and load the netsentinel-scan.json it saves:", "err", "python3 netsentinel_scan.py");
+      return false;
+    }
+  }
+  $("btn-scan").addEventListener("click", function () { $("scan-file").value = ""; $("scan-file").click(); });
+  $("scan-file").addEventListener("change", function () {
+    var f = this.files[0]; readLocalFile(f, function (t) { loadText(t, f.name); });
+  });
+
+  // ---- paste / import ---------------------------------------------------
+  $("btn-import").addEventListener("click", function () { $("import-text").value = ""; $("dlg-import").showModal(); });
+  $("import-cancel").addEventListener("click", function () { $("dlg-import").close(); });
+  $("import-file").addEventListener("change", function () {
+    readLocalFile(this.files[0], function (t) { $("import-text").value = t; });
+  });
+  $("import-ok").addEventListener("click", function () {
+    if (loadText($("import-text").value, "pasted JSON")) $("dlg-import").close();
+  });
+
+  // ---- Bluetooth (Web Bluetooth, user-initiated only) --------------------
+  function btSupportNote() {
+    var box = $("bt-support"); box.textContent = "";
+    if (!("bluetooth" in navigator)) {
+      box.appendChild(el("div", "notice", "This browser does not support Web Bluetooth. Use Chrome or Edge on Windows, macOS, ChromeOS, Linux or Android. Safari, Firefox and iPhone/iPad browsers cannot list Bluetooth devices from a web page."));
+      $("btn-bt").disabled = true; $("btn-bt").title = "Web Bluetooth not supported in this browser";
+      return;
+    }
+    navigator.bluetooth.getAvailability().then(function (ok) {
+      if (!ok) box.appendChild(el("div", "notice", "Bluetooth looks turned off or missing on this computer. Turn it on, then reload."));
+    }).catch(function () {});
+  }
+
+  function watchSignal(dev, rec) {
+    if (typeof dev.watchAdvertisements !== "function") { rec.signal = "signal not available"; return; }
+    dev.addEventListener("advertisementreceived", function (ev) {
+      rec.rssi = ev.rssi; rec.txPower = (typeof ev.txPower === "number") ? ev.txPower : null;
+      rec.lastSeen = Date.now(); rec.signal = null; save(); render();
+    });
+    dev.watchAdvertisements().catch(function () { rec.signal = "signal not available"; save(); render(); });
+  }
+
+  function addBtDevice(dev, restored) {
+    var key = NS.btKey(dev);
+    var g = NS.guessBtType(dev.name);
+    var rec = state.bt[key] || { key: key, source: "bt", id: dev.id, firstSeen: Date.now() };
+    rec.name = dev.name || rec.name || "Unnamed Bluetooth device";
+    rec.type = g.type; rec.icon = g.icon; rec.lastSeen = Date.now();
+    rec.signal = rec.signal || "signal not available";
+    state.bt[key] = rec; btHandles[key] = dev;
+    if (!restored) NS.applyScan(state, "bt", [rec], Date.now());
+    watchSignal(dev, rec);
+    save(); render();
+  }
+
+  $("btn-bt").addEventListener("click", function () {
+    navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: ["battery_service", "device_information"] })
+      .then(function (dev) { addBtDevice(dev, false); message("Added Bluetooth device: " + (dev.name || "unnamed") + ". NetSentinel never connects to, pairs with or unpairs it."); })
+      .catch(function (e) {
+        if (!e || e.name === "NotFoundError") return;   // user closed the chooser
+        if (e.name === "SecurityError" || location.protocol === "file:")
+          message("Bluetooth: " + e.message + " Chrome may not allow Bluetooth on a page opened as a file. Open the dashboard from a local web address instead (in this folder run the command below, then visit 127.0.0.1:8000/dashboard.html), or use the hosted page.", "err", "python3 -m http.server 8000 --bind 127.0.0.1");
+        else message("Bluetooth: " + e.message, "err");
+      });
+  });
+
+  // Re-attach to devices this page was already granted (Chrome, when enabled).
+  if ("bluetooth" in navigator && typeof navigator.bluetooth.getDevices === "function") {
+    navigator.bluetooth.getDevices().then(function (list) { list.forEach(function (d) { addBtDevice(d, true); }); }).catch(function () {});
+  }
+
+  // ---- review / known / unknown (every change needs an explicit confirm) --
+  var reviewing = null;
+  function openReview(a) {
+    reviewing = a;
+    $("review-title").textContent = "Review: " + a.name;
+    $("review-body").textContent = fmtTime(a.ts) + " — " + a.reason;
+    $("dlg-review").showModal();
+  }
+  $("review-cancel").addEventListener("click", function () { $("dlg-review").close(); });
+  $("review-known").addEventListener("click", function () {
+    if (reviewing && confirm("Mark “" + reviewing.name + "” as a known device? This only changes NetSentinel's local list.")) {
+      NS.reviewAlert(state, reviewing.id, "known", Date.now()); save(); render(); $("dlg-review").close();
+    }
+  });
+  $("review-ignore").addEventListener("click", function () {
+    if (reviewing && confirm("Ignore alerts for “" + reviewing.name + "”? It stays marked unrecognized but won't alert again.")) {
+      NS.reviewAlert(state, reviewing.id, "ignore", Date.now()); save(); render(); $("dlg-review").close();
+    }
+  });
+
+  function deviceCard(d) {
+    var card = el("div", "card" + (d.status === "new" ? " new" : ""));
+    card.appendChild(el("div", "ico", d.icon || "❔"));
+    var mid = el("div");
+    mid.appendChild(el("div", "name", d.display));
+    var meta = el("div", "meta");
+    function m(label, value, code) { var s = el("span", null, label + " "); var v = el(code ? "code" : "span", null, value); s.appendChild(v); meta.appendChild(s); return s; }
+    m("Type:", d.type);
+    if (d.source === "wifi") {
+      m("IP:", d.ip, true);
+      var mac = m("MAC:", NS.truncMac(d.mac), true); mac.title = d.mac || "";
+      m("Maker:", d.vendor);
+      m("Link:", d.role === "this-computer" ? "this computer" : "not reported by ARP (2.4/5 GHz/wired)");
+    } else {
+      var idspan = m("ID:", d.id.length > 14 ? d.id.slice(0, 12) + "…" : d.id, true); idspan.title = d.id + " (random per-site ID from the browser, not the hardware address)";
+      var sig = el("span", null, "Signal: ");
+      if (typeof d.rssi === "number") {
+        var bars = el("span", "bars"); var n = NS.signalBars(d.rssi);
+        for (var i = 1; i <= 4; i++) { var b = el("i", i <= n ? "on" : ""); b.style.height = (3 * i) + "px"; bars.appendChild(b); }
+        sig.appendChild(bars); sig.appendChild(document.createTextNode(" " + d.rssi + " dBm"));
+      } else sig.appendChild(document.createTextNode(d.signal || "signal not available"));
+      meta.appendChild(sig);
+      m("Status:", btHandles[d.key] ? "granted to this page · nearby" : "granted earlier · not seen this session");
+      m("Last seen:", fmtTime(d.lastSeen));
+    }
+    mid.appendChild(meta); card.appendChild(mid);
+
+    var right = el("div", "right");
+    var top = el("div", "actions");
+    if (d.role === "router") top.appendChild(el("span", "tag", "router"));
+    if (d.role === "this-computer") top.appendChild(el("span", "tag", "you"));
+    top.appendChild(el("span", "badge " + d.status, d.status === "known" ? "recognized" : d.status));
+    right.appendChild(top);
+    var acts = el("div", "actions");
+    var rename = el("button", "small", "Rename");
+    rename.title = "Give this device a local nickname (stored only in this browser)";
+    rename.addEventListener("click", function () {
+      var v = prompt("Local nickname for this device (only stored in this browser):", d.display);
+      if (v && v.trim() && confirm("Save the nickname “" + v.trim() + "”?")) { state.labels[d.key] = v.trim().slice(0, 60); save(); render(); }
+    });
+    acts.appendChild(rename);
+    if (d.status === "known") {
+      var unk = el("button", "small", "Mark unknown");
+      unk.addEventListener("click", function () {
+        if (confirm("Mark “" + d.display + "” as unknown? It will get a red badge and an alert.")) { NS.markUnknown(state, d, Date.now()); save(); render(); }
+      });
+      acts.appendChild(unk);
+    } else {
+      var kn = el("button", "small", "Mark known");
+      kn.addEventListener("click", function () {
+        if (confirm("Mark “" + d.display + "” as a known device?")) { NS.markKnown(state, d.key, d.display, Date.now()); save(); render(); }
+      });
+      acts.appendChild(kn);
+    }
+    var blk = el("button", "small", d.source === "bt" ? "Unpair" : "Block");
+    blk.disabled = true; blk.title = "Not available: read-only by design";
+    blk.setAttribute("aria-label", (d.source === "bt" ? "Unpair" : "Block") + " — Not available: read-only by design");
+    acts.appendChild(blk);
+    right.appendChild(acts);
+    right.appendChild(el("span", "meta", "Block/unpair: Not available: read-only by design"));
+    card.appendChild(right);
+    return card;
+  }
+
+  function render() {
+    var all = NS.mergeInventory(state);
+    var wifi = all.filter(function (d) { return d.source === "wifi"; });
+    var bt = all.filter(function (d) { return d.source === "bt"; });
+    var order = { "new": 0, ignored: 1, known: 2 };
+    function sorter(a, b) { return order[a.status] - order[b.status]; }
+
+    var wl = $("wifi-list"); wl.textContent = "";
+    if (!wifi.length) wl.appendChild(el("div", "empty", "No Wi-Fi/LAN scan loaded yet."));
+    wifi.sort(sorter).forEach(function (d) { wl.appendChild(deviceCard(d)); });
+    var bl = $("bt-list"); bl.textContent = "";
+    if (!bt.length) bl.appendChild(el("div", "empty", "No Bluetooth devices added. Click “Add Bluetooth device” and pick one from the browser's list."));
+    bt.sort(sorter).forEach(function (d) { bl.appendChild(deviceCard(d)); });
+
+    var lw = state.lastWifi;
+    var excl = wifi.filter(function (d) { return d.role !== "router"; }).length;
+    $("wifi-sub").textContent = lw ? ("Last scan " + (lw.scannedAt ? fmtTime(lw.scannedAt) : "") + " · " + (lw.subnet || "") + " · " + wifi.length + " devices (" + excl + " excluding the router)")
+                                   : "No scan yet. Run netsentinel_scan.py (see setup.html), then click “Load scan file”.";
+    $("st-wifi").textContent = wifi.length;
+    $("st-wifi-sub").textContent = "Wi-Fi / LAN devices (" + excl + " excl. router)";
+    $("st-bt").textContent = bt.length;
+    $("st-new").textContent = all.filter(function (d) { return d.status === "new"; }).length;
+    var open = state.alerts.filter(function (a) { return a.status === "open"; });
+    $("st-alerts").textContent = open.length;
+
+    var feed = $("feed"); feed.textContent = "";
+    if (!state.alerts.length) feed.appendChild(el("div", "empty", "No alerts. New or unknown devices will appear here after your first scan."));
+    state.alerts.slice(0, 100).forEach(function (a) {
+      var row = el("div", "alert " + (a.status === "open" ? "open" : "resolved"));
+      row.appendChild(el("time", null, fmtTime(a.ts)));
+      var txt = el("div"); txt.appendChild(el("strong", null, a.name + " ")); txt.appendChild(el("span", "why", "— " + a.reason));
+      row.appendChild(txt);
+      if (a.status === "open") {
+        var rv = el("button", "small", "Review"); rv.addEventListener("click", function () { openReview(a); }); row.appendChild(rv);
+      } else row.appendChild(el("span", "badge " + (a.status === "known" ? "known" : "ignored"), a.status === "known" ? "resolved · known" : "resolved · ignored"));
+      feed.appendChild(row);
+    });
+  }
+
+  // ---- tabs (narrow screens) ------------------------------------------
+  function tab(which) {
+    $("tab-wifi").setAttribute("aria-selected", which === "wifi"); $("tab-bt").setAttribute("aria-selected", which === "bt");
+    $("panel-wifi").setAttribute("data-hidden", which !== "wifi"); $("panel-bt").setAttribute("data-hidden", which !== "bt");
+  }
+  $("tab-wifi").addEventListener("click", function () { tab("wifi"); });
+  $("tab-bt").addEventListener("click", function () { tab("bt"); });
+
+  // ---- settings -------------------------------------------------------
+  $("gear").addEventListener("click", function () { $("dlg-settings").showModal(); });
+  $("set-close").addEventListener("click", function () { $("dlg-settings").close(); });
+  $("set-export").addEventListener("click", function () {
+    var blob = new Blob([JSON.stringify({ known: state.known, ignored: state.ignored, labels: state.labels }, null, 2)], { type: "application/json" });
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "netsentinel-known-devices.json"; a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  });
+  $("set-clear").addEventListener("click", function () {
+    if (confirm("Delete ALL NetSentinel data in this browser (known list, alerts, nicknames)? This cannot be undone.")) {
+      localStorage.removeItem(NS.STORE_KEY); state = NS.emptyState(); btHandles = {}; render(); $("dlg-settings").close();
+    }
+  });
+
+  tab("wifi"); btSupportNote(); render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+# Ship only the public pages, the icon and the scanner. Everything else
+# (tests, docs, fixtures) stays in the GitHub repo for auditing.
+/*
+!index.html
+!landing.html
+!setup.html
+!dashboard.html
+!assets
+!helper
+!vercel.json

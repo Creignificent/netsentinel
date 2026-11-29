@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OpVB87+OiWZiFXv0TaErk8u2OjQMD9LU9HH8nE9Uyxk='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>NetSentinel — Setup (3 steps)</title>
+<style>
+:root{--bg:#07090c;--panel:#0e1318;--line:#1c2731;--text:#e6edf3;--muted:#8b98a5;--accent:#14b8a6;--accent2:#0d9488}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif}
+a{color:#5eead4}
+header{display:flex;align-items:center;gap:12px;padding:16px 26px;border-bottom:1px solid var(--line)}
+header .name{font-weight:700;font-size:20px;letter-spacing:.2px;color:var(--text);text-decoration:none}
+.wrap{max-width:860px;margin:0 auto;padding:0 24px}
+.trust{display:inline-flex;align-items:center;gap:9px;padding:8px 16px;border-radius:999px;border:1px solid rgba(20,184,166,.45);background:rgba(20,184,166,.09);color:#99f6e4;font-weight:600;font-size:14px}
+.trust::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent)}
+.btn{display:inline-block;background:var(--accent2);border:1px solid var(--accent);color:#fff;font-weight:700;text-decoration:none;border-radius:12px;padding:16px 34px;font-size:19px;box-shadow:0 0 30px rgba(20,184,166,.25)}
+.btn:hover{background:var(--accent)}
+footer{border-top:1px solid var(--line);margin-top:56px;padding:18px 26px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+footer strong{color:#cbd5e1;letter-spacing:.5px}
+
+h1{font-size:32px;margin:44px 0 6px}
+.sub{color:var(--muted);margin:0 0 26px}
+.step{display:grid;grid-template-columns:52px 1fr;gap:16px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+.num{width:44px;height:44px;border-radius:50%;background:rgba(20,184,166,.14);border:1px solid rgba(20,184,166,.5);color:#5eead4;font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center}
+.step h2{margin:2px 0 6px;font-size:19px}
+.step p{margin:6px 0;color:#c4ced8}
+.cmd{display:flex;align-items:center;gap:10px;background:#0b1015;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}
+.cmd .os{font-size:12px;color:var(--muted);min-width:118px}
+.cmd code{flex:1;font:14px ui-monospace,SFMono-Regular,Consolas,monospace;color:#e2e8f0;word-break:break-all}
+.cmd button{font:inherit;font-size:13px;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:#121a21;color:var(--text);padding:5px 12px}
+.cmd button:hover{border-color:var(--accent)}
+.dl{display:inline-block;background:var(--accent2);border:1px solid var(--accent);color:#fff;font-weight:700;text-decoration:none;border-radius:10px;padding:10px 20px;margin:6px 0}
+.small{font-size:13.5px;color:var(--muted)}
+.safe{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 24px;margin-top:26px}
+.safe h2{margin-top:0}
+.safe li{margin:6px 0;color:#c4ced8}
+.center{text-align:center;margin-top:26px}
+</style>
+</head>
+<body>
+<header><svg width="36" height="36" viewBox="0 0 512 512" role="img" aria-label="NetSentinel logo">
+      <rect width="512" height="512" rx="108" fill="#0b0f14"/>
+      <path d="M256 70 L412 138 V268 C412 360 344 422 256 458 C168 422 100 360 100 268 V138 Z" fill="#102018" stroke="#2dd4bf" stroke-width="18" stroke-linejoin="round"/>
+      <path d="M176 236 C200 204 226 188 256 188 C286 188 312 204 336 236" fill="none" stroke="#3b82f6" stroke-width="16" stroke-linecap="round"/>
+      <path d="M200 268 C218 246 236 236 256 236 C276 236 294 246 312 268" fill="none" stroke="#2dd4bf" stroke-width="16" stroke-linecap="round"/>
+      <path d="M198 318 C220 290 238 278 256 278 C274 278 292 290 314 318 C292 346 274 358 256 358 C238 358 220 346 198 318 Z" fill="#0b0f14" stroke="#2dd4bf" stroke-width="12" stroke-linejoin="round"/>
+      <circle cx="256" cy="318" r="18" fill="#2dd4bf"/><circle cx="262" cy="312" r="6" fill="#0b0f14"/>
+    </svg><a class="name" href="landing.html">NetSentinel</a></header>
+
+<main class="wrap">
+  <h1>See your network in 3 steps</h1>
+  <p class="sub">About two minutes. You need a computer connected to your home Wi-Fi (Windows, Mac or Linux) with Python 3. Macs and most Linux computers already have it; on Windows, install Python from the Microsoft Store or python.org.</p>
+
+  <section class="step">
+    <div class="num">1</div>
+    <div>
+      <h2>Download the scanner</h2>
+      <p>One small file you can read top to bottom. It uses only Python's built-in tools.</p>
+      <a class="dl" href="helper/netsentinel_scan.py" download="netsentinel_scan.py">Download netsentinel_scan.py</a>
+      <p class="small">Save it to your Downloads folder. If your browser opens it as text instead, right-click the button and choose “Save link as…”.</p>
+    </div>
+  </section>
+
+  <section class="step">
+    <div class="num">2</div>
+    <div>
+      <h2>Run it once</h2>
+      <p>Open a terminal (Windows: PowerShell; Mac: Terminal; Linux: your terminal app), paste the line for your computer, and press Enter.</p>
+      <div class="cmd"><span class="os">Windows (PowerShell)</span><code id="cmd-win">cd $HOME\Downloads; py netsentinel_scan.py</code><button data-copy="cmd-win">Copy</button></div>
+      <div class="cmd"><span class="os">Mac / Linux</span><code id="cmd-unix">cd ~/Downloads &amp;&amp; python3 netsentinel_scan.py</code><button data-copy="cmd-unix">Copy</button></div>
+      <p class="small">It takes 5–20 seconds, prints what it found, and saves <b>netsentinel-scan.json</b> next to the scanner. Run it again whenever you want fresh results.</p>
+    </div>
+  </section>
+
+  <section class="step">
+    <div class="num">3</div>
+    <div>
+      <h2>Open your dashboard</h2>
+      <p>Open the dashboard, click <b>Load scan file</b>, and pick <b>netsentinel-scan.json</b> from your Downloads folder. The first scan becomes your “known” list; anything new after that gets a red badge and an alert.</p>
+      <a class="dl" href="dashboard.html">Open dashboard.html</a>
+    </div>
+  </section>
+
+  <section class="safe">
+    <h2>Why it's safe</h2>
+    <ul>
+      <li><b>It only looks.</b> The scanner reads your computer's own list of nearby devices (the ARP table) after a quick ping of your home network. It never logs in to your router and has no code that could change a setting.</li>
+      <li><b>Nothing goes to the internet.</b> The scanner only talks to addresses inside your home network. The dashboard is locked by its own security policy (<code>connect-src 'none'</code>) so the browser refuses any network request from it.</li>
+      <li><b>No server, no account.</b> The scanner runs once and exits. Your scan file and known-device list stay on your computer and in your browser.</li>
+      <li><b>Nothing happens without you.</b> NetSentinel cannot block, disconnect or unpair anything. Marking a device known or unknown always asks you to confirm.</li>
+      <li><b>You can check all of it.</b> Every line of code is public, and the scanner is a single file with no downloads or add-ons.</li>
+    </ul>
+  </section>
+  <div class="center"><span class="trust">Read-only. Nothing leaves your device. Every line of code is public.</span></div>
+</main>
+<footer>
+  <span><strong>Sponsored by CREIGNIFICENT LLC</strong></span>
+  <span>Read-only. Nothing leaves your device. Every line of code is public: github.com/Creignificent/netsentinel</span>
+</footer>
+<script>
+"use strict";
+document.querySelectorAll("button[data-copy]").forEach(function (b) {
+  b.addEventListener("click", function () {
+    var text = document.getElementById(b.getAttribute("data-copy")).textContent;
+    var done = function () { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy"; }, 1500); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { b.textContent = "Select and copy"; });
+    else b.textContent = "Select and copy";
+  });
+});
+</script>
+</body>
+</html>

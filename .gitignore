@@ -7,3 +7,7 @@ node_modules/
 *.log
 .vscode/
 .idea/
+
+# NetSentinel scan output (contains your device list)
+netsentinel-scan.json
+__pycache__/

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>NetSentinel — See who's on your home network</title>
+<style>
+:root{--bg:#07090c;--panel:#0e1318;--line:#1c2731;--text:#e6edf3;--muted:#8b98a5;--accent:#14b8a6;--accent2:#0d9488}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif}
+a{color:#5eead4}
+header{display:flex;align-items:center;gap:12px;padding:16px 26px;border-bottom:1px solid var(--line)}
+header .name{font-weight:700;font-size:20px;letter-spacing:.2px;color:var(--text);text-decoration:none}
+.wrap{max-width:860px;margin:0 auto;padding:0 24px}
+.trust{display:inline-flex;align-items:center;gap:9px;padding:8px 16px;border-radius:999px;border:1px solid rgba(20,184,166,.45);background:rgba(20,184,166,.09);color:#99f6e4;font-weight:600;font-size:14px}
+.trust::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent)}
+.btn{display:inline-block;background:var(--accent2);border:1px solid var(--accent);color:#fff;font-weight:700;text-decoration:none;border-radius:12px;padding:16px 34px;font-size:19px;box-shadow:0 0 30px rgba(20,184,166,.25)}
+.btn:hover{background:var(--accent)}
+footer{border-top:1px solid var(--line);margin-top:56px;padding:18px 26px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+footer strong{color:#cbd5e1;letter-spacing:.5px}
+
+.hero{text-align:center;padding:72px 0 30px}
+.hero .big-icon{margin-bottom:22px}
+h1{font-size:40px;line-height:1.18;margin:0 0 22px;letter-spacing:-.4px}
+h1 em{font-style:normal;color:#5eead4}
+.lead{font-size:18px;color:#c4ced8;max-width:680px;margin:0 auto 34px}
+.cta{margin:8px 0 26px}
+.points{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:46px}
+.point{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;font-size:14.5px;color:#c4ced8}
+.point b{display:block;color:var(--text);margin-bottom:4px}
+@media (max-width:720px){h1{font-size:30px}.points{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><svg width="36" height="36" viewBox="0 0 512 512" role="img" aria-label="NetSentinel logo">
+      <rect width="512" height="512" rx="108" fill="#0b0f14"/>
+      <path d="M256 70 L412 138 V268 C412 360 344 422 256 458 C168 422 100 360 100 268 V138 Z" fill="#102018" stroke="#2dd4bf" stroke-width="18" stroke-linejoin="round"/>
+      <path d="M176 236 C200 204 226 188 256 188 C286 188 312 204 336 236" fill="none" stroke="#3b82f6" stroke-width="16" stroke-linecap="round"/>
+      <path d="M200 268 C218 246 236 236 256 236 C276 236 294 246 312 268" fill="none" stroke="#2dd4bf" stroke-width="16" stroke-linecap="round"/>
+      <path d="M198 318 C220 290 238 278 256 278 C274 278 292 290 314 318 C292 346 274 358 256 358 C238 358 220 346 198 318 Z" fill="#0b0f14" stroke="#2dd4bf" stroke-width="12" stroke-linejoin="round"/>
+      <circle cx="256" cy="318" r="18" fill="#2dd4bf"/><circle cx="262" cy="312" r="6" fill="#0b0f14"/>
+    </svg><a class="name" href="landing.html">NetSentinel</a></header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="big-icon"><svg width="96" height="96" viewBox="0 0 512 512" role="img" aria-label="NetSentinel logo">
+      <rect width="512" height="512" rx="108" fill="#0b0f14"/>
+      <path d="M256 70 L412 138 V268 C412 360 344 422 256 458 C168 422 100 360 100 268 V138 Z" fill="#102018" stroke="#2dd4bf" stroke-width="18" stroke-linejoin="round"/>
+      <path d="M176 236 C200 204 226 188 256 188 C286 188 312 204 336 236" fill="none" stroke="#3b82f6" stroke-width="16" stroke-linecap="round"/>
+      <path d="M200 268 C218 246 236 236 256 236 C276 236 294 246 312 268" fill="none" stroke="#2dd4bf" stroke-width="16" stroke-linecap="round"/>
+      <path d="M198 318 C220 290 238 278 256 278 C274 278 292 290 314 318 C292 346 274 358 256 358 C238 358 220 346 198 318 Z" fill="#0b0f14" stroke="#2dd4bf" stroke-width="12" stroke-linejoin="round"/>
+      <circle cx="256" cy="318" r="18" fill="#2dd4bf"/><circle cx="262" cy="312" r="6" fill="#0b0f14"/>
+    </svg></div>
+    <h1>Your router is the front door to your whole house. <em>Have you ever looked at who's standing in it?</em></h1>
+    <p class="lead">Every phone, TV, camera, smart plug and game console in your home connects through one box, and most people have never seen the list. An old tablet, a neighbor who still has the password, or a gadget you forgot about can sit on your network for years without anyone noticing. NetSentinel shows you every device in plain English and tells you when something new shows up.</p>
+    <div class="cta"><a class="btn" href="setup.html">See my network</a></div>
+    <div class="trust">Read-only. Nothing leaves your device. Every line of code is public.</div>
+  </section>
+  <section class="points">
+    <div class="point"><b>One plain-English list</b>Wi-Fi and Bluetooth devices together, with the maker's name where it can be looked up.</div>
+    <div class="point"><b>New-device alerts</b>Anything that wasn't there last time gets a red badge and a one-line reason.</div>
+    <div class="point"><b>Can't change anything</b>No router logins, no blocking, no unpairing. It only looks.</div>
+  </section>
+</main>
+<footer>
+  <span><strong>Sponsored by CREIGNIFICENT LLC</strong></span>
+  <span>Read-only. Nothing leaves your device. Every line of code is public: github.com/Creignificent/netsentinel</span>
+</footer>
+</body>
+</html>

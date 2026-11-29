@@ -1,38 +1,43 @@
 # NetSentinel Operational Card
-**Local-only home Wi-Fi and Bluetooth awareness companion**  
-Sponsored by CREIGNIFICENT LLC · Status: Public scaffold (HTML/JS). Not deployed to production.
+**Read-only, local-only home network inventory: Wi-Fi/LAN plus Bluetooth**
+Sponsored by CREIGNIFICENT LLC · Version 1.0.0 · Status: built, tested and committed. **Not deployed.**
+Standard: repo operational card (locked 2026-11-07) · Lifecycle stage: VERIFY/DOCUMENT complete, DEPLOY prepared.
 
 ## Purpose
-Help a person keep a private roster of Wi-Fi names and household devices they already trust, record a simple "does this connection feel trusted?" check-in, and follow a home-network hygiene checklist. The app is a reminder and a notebook, not a detector.
+Give a non-technical person one plain-English list of every device on their home network and every Bluetooth device they choose to add. Devices they haven't seen before get a red badge and a one-line alert. v1 does discovery and alerting only. The flow is landing.html → setup.html → dashboard.html.
 
 ## Trust Boundaries
-- All lists, check-ins, and checklist state stay in the browser's local storage on the user's device. There is no account and no backend.
-- The page uses a lock-down Content Security Policy (`default-src 'none'`, `script-src 'self'`, `style-src 'self'`, `img-src 'self'`, `connect-src 'none'`). It makes no network requests of its own.
-- The "What this browser can see" panel uses only `navigator.onLine` and, when present, the Network Information API (connection type and coarse speed estimates). Browsers do not expose the current SSID or nearby Bluetooth devices to a web page, and this app does not try to obtain them.
-- Backup files are created only when the user downloads them, and are imported only from a file the user selects.
-- This repository contains no API keys, tokens, or service credentials.
+| Component | Reads | Writes | Network |
+|---|---|---|---|
+| `helper/netsentinel_scan.py` | The OS ARP/neighbor table (`ip neigh`, `arp -an`, `arp -a`), local interface, route and DNS config | One JSON file the user asked for (`netsentinel-scan.json`) | ICMP pings to the user's own private /24 only, or a UDP ARP nudge to port 9 if there's no `ping` command. Optional reverse DNS only when every DNS server is private or loopback. **No server, no internet, no router login.** |
+| `dashboard.html` | A scan file the user picks or pastes. Bluetooth devices the user picks in the browser chooser. | `localStorage` key `netsentinel.v1` only | **None.** CSP `connect-src 'none'` |
+| `landing.html`, `setup.html`, `index.html` | Nothing | Nothing | **None.** CSP `default-src 'none'` |
+
+The two data sources are the router-facing ARP table (read through the OS) and the browser's Bluetooth stack (user-picked devices). Nothing is sent off the device.
 
 ## Current Enforcement
-- Rosters and check-ins are validated in `js/netsentinel.js` (length limits, allowed device types, schema version on import).
-- Import rejects malformed JSON, the wrong schema version, and entries that fail validation.
-- The UI never initiates a scan, socket, WebBluetooth request, or router login.
-- A wipe control deletes the local storage key used by the app.
+- **Browser-enforced:** every page has a CSP with `default-src 'none'` and `connect-src 'none'`. Inline scripts are allowed only by `sha256` hash, with no `unsafe-inline` and no `unsafe-eval`. The dashboard has zero network calls.
+- **Build-enforced (`tests/audit.py`):** the build fails on any non-localhost URL in the pages or scanner, any network API (`fetch`, XHR, WebSocket, `sendBeacon`, EventSource, WebRTC, workers), external resources or off-site links, a loosened CSP, `innerHTML`, `eval` or navigation sinks, or non-localStorage storage. Bluetooth `gatt.connect`, `writeValue` and `forget()` are also banned. For the scanner, it bans `http.server`, `socketserver`, `bind`, `listen`, outbound `connect`, network client modules, router-login strings, and more than one `sendto` (the local ARP nudge). `tests/test_scanner.py` injects each kind of violation into a copy of the repo and confirms the audit catches it.
+- **Scanner rules in code:** it pings only private networks (public `--subnet` values are refused), caps the sweep at one /24, filters ARP results to the detected subnet, and drops multicast, broadcast and incomplete entries.
+- **UI guardrails:** Block and Unpair are permanently disabled and labeled "Not available: read-only by design". Mark known, mark unknown, ignore, local rename and clear data each need a tap plus a `confirm()`. Alert review offers only *Ignore* or *Mark as known*, and the logic throws on any other action. The first scan seeds every device as known. Later scans raise one alert per unknown device, with no duplicates.
+- **Input handling:** scan JSON is validated (tool name, IP and MAC formats, role allowlist, 1024-device cap, 5 MB file cap). All rendering uses `textContent`, so device names can't inject HTML.
+- **Hosting headers (when deployed):** `vercel.json` adds `connect-src 'none'`, `frame-ancestors 'none'`, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, a Permissions-Policy allowing only Bluetooth for itself, and HSTS. `.vercelignore` ships only the four pages, the icon and the scanner.
 
 ## Explicit Non-Goals
-- Does not scan, probe, or map any network.
-- Does not capture packets, handshake data, or Wi-Fi passwords.
-- Does not use WebBluetooth, WebUSB, or native helpers to discover devices.
-- Does not log into routers or change anyone's equipment.
-- Does not give a safety verdict or claim that a network is legitimate.
-- Does not send telemetry, analytics, or backups to a server.
-- Is not a production service and is not deployed (no Vercel or other public hosting in this release).
+- Cloud sync, accounts, multi-user or telemetry
+- Automatic remediation: no blocking, disconnecting, unpairing or router changes, ever
+- Logging in to the router, or more than one router or subnet
+- Machine-learning classification beyond the small inline MAC-vendor table and name patterns
+- Live/background updates (**v1: manual refresh. v2: live updates.**)
+- Passive Bluetooth scanning (browsers don't allow it)
 
 ## Verification Points
-1. `npm test` (or `node tests/run.js`) passes the roster, hygiene, import/export, and store tests.
-2. Opening `index.html` as a local file or local static server stores data only under the `netsentinel.v1` localStorage key.
-3. The page source and CSP contain no `connect-src` destinations other than `'none'`.
-4. A secret scan of the repository finds no API keys, tokens, or `.env` secrets.
-5. The app still functions if the Network Information API is missing; it does not invent an SSID.
+1. **Device count matches the router.** The scanner's `device_count_excluding_router` and the dashboard's "(M excl. router)" figure should match the router admin page's connected-device list, with every router-listed MAC present. Legitimate differences are listed in the README's Limits section.
+2. **Zero outbound traffic.** The DevTools Network tab shows no requests from any page. A console `fetch('https://example.com')` is refused by CSP. A packet capture during a scanner run shows only local-subnet ICMP/ARP (and local DNS, if names are on). See `docs/VERIFY_WALKTHROUGH.md`.
+3. **The write-action guard refuses without confirmation.** Block and Unpair are disabled. Cancelling a confirm leaves state unchanged. Review offers only Ignore or Mark known.
+- Automated: `npm test` (audit, CSP hashes, 14 logic tests, 17 scanner/audit tests) and `npm run test:e2e` (real scan plus headless Chrome, 24 checks, including a count match and zero off-device requests).
 
 ## Next Secure Step
-If this scaffold is later hosted, serve it over HTTPS with the same CSP, keep `connect-src 'none'` unless a documented, user-initiated feature needs a specific origin, and re-run the test suite plus a secret scan before any release. Do not add scanning, packet capture, or Bluetooth discovery features to this public repo.
+1. Terrence runs the manual walkthrough on his home network and records the router-count match (check 1) and a one-hour packet capture (check 2).
+2. After approval, run the preview deploy in `docs/DEPLOY.md`, check the response headers with `curl -I`, and repeat check 2 against the hosted page.
+3. v2 design review: live updates. The leading option is a loopback-only helper with a strict Host and Origin allowlist, plus a CSP `connect-src` limited to `http://127.0.0.1:<port>`. It would be re-audited before any code ships.
