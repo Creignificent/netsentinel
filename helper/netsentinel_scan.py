@@ -12,23 +12,27 @@ What it does
      If no `ping` command exists it sends one empty UDP packet to port 9 of
      each LOCAL address instead, which makes the OS fill in the ARP table.
   3. Reads the ARP / neighbor table (`ip neigh`, `arp -an`, `arp -a`).
-  4. Asks the local resolver for hostnames (reverse DNS) ONLY when every
-     configured DNS server is a private/loopback address (--names auto).
+  4. Device name lookups (reverse DNS) are OFF by default. They run only if
+     you pass --names on, or --names auto (and then only when every configured
+     DNS server is a private/loopback address).
   5. Prints the JSON to the screen AND saves it as netsentinel-scan.json in
      the current folder (change with --out). Load that file in dashboard.html.
 
 What it never does
   - No router admin login, no router API calls, no settings changes.
-  - No internet traffic: only pings to your own private /24 and (optionally)
-     PTR lookups to a private/loopback DNS server.
+  - No internet traffic: only pings to your own private /24. PTR / hostname
+     lookups run only if you explicitly pass --names on (or --names auto when
+     the DNS server is private/loopback).
   - No server, no open ports, no downloads (the vendor table is inline).
   - The only thing it writes is the one JSON file you asked for.
   - Python 3.8+ standard library only. Windows, macOS, Linux.
 
 Usage
   python3 netsentinel_scan.py                 # scan, print JSON, save netsentinel-scan.json
+                                              # (name lookups off by default)
   python3 netsentinel_scan.py --no-sweep      # only read the existing ARP table (faster)
-  python3 netsentinel_scan.py --names off     # never do reverse DNS
+  python3 netsentinel_scan.py --names on      # also do reverse DNS
+  python3 netsentinel_scan.py --names auto    # reverse DNS only if the DNS server is local
   python3 netsentinel_scan.py --out scan.json # save somewhere else
   (On Windows use `py netsentinel_scan.py`.)
 """
@@ -360,7 +364,7 @@ def reverse_lookup(ip, timeout=1.5):
 # --------------------------------------------------------------------------
 # One full scan
 # --------------------------------------------------------------------------
-def scan(sweep=True, names="auto", subnet=None):
+def scan(sweep=True, names="off", subnet=None):
     notes = []
     net_info = detect_network()
     if subnet:
@@ -461,8 +465,8 @@ def main(argv=None):
     p.add_argument("--out", default=DEFAULT_OUT, help="JSON file to save (default netsentinel-scan.json)")
     p.add_argument("--no-file", action="store_true", help="print JSON only, do not save a file")
     p.add_argument("--no-sweep", action="store_true", help="do not ping the local /24 first")
-    p.add_argument("--names", choices=["auto", "on", "off"], default="auto",
-                   help="reverse DNS: auto = only if the DNS server is local (default)")
+    p.add_argument("--names", choices=["auto", "on", "off"], default="off",
+                   help="reverse DNS: off = never (default); on = always; auto = only if the DNS server is local")
     p.add_argument("--subnet", help="override the detected private subnet, e.g. 192.168.1.0/24")
     args = p.parse_args(argv)
 
