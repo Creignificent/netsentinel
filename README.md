@@ -5,6 +5,8 @@
 **See every device on your home network, in plain English, and get told when something new shows up.**
 Read-only. Nothing leaves your device. Every line of code is public.
 
+> 🌐 **Live:** **https://netsentinel-five.vercel.app** (landing → setup → dashboard). It's a static site with no network access from the pages.
+>
 > 📘 **New here? Start with the [Operating Guide](docs/OPERATING_GUIDE.md)**: how to operate it, how to get it live, and the roadmap, in plain English.
 
 NetSentinel v1 has two parts:
@@ -81,15 +83,23 @@ There is a longer version with packet-capture commands in [`docs/VERIFY_WALKTHRO
 - [`docs/OPERATIONAL_CARD.md`](docs/OPERATIONAL_CARD.md) covers purpose, trust boundaries, current enforcement, explicit non-goals, verification points and the next secure step. It follows the 2026-11-07 repo standard.
 - [`docs/VERIFY_WALKTHROUGH.md`](docs/VERIFY_WALKTHROUGH.md) has the three acceptance checks step by step, with packet-capture commands.
 - [`docs/OPERATING_GUIDE.md`](docs/OPERATING_GUIDE.md) is the plain-English guide: how to operate it, how to get it live, and next steps.
-- [`docs/DEPLOY.md`](docs/DEPLOY.md) has the exact Vercel static-deploy steps.
+- [`docs/DEPLOY.md`](docs/DEPLOY.md) has the exact Vercel static-deploy steps (live at https://netsentinel-five.vercel.app).
 
 ## QR code
 
-<img src="assets/qr-code.png" alt="QR code linking to github.com/Creignificent/netsentinel" width="180">
+**Primary: the live site.** It points to **https://netsentinel-five.vercel.app/landing.html**.
 
-This QR code points to **https://github.com/Creignificent/netsentinel**, the public source. It uses error correction H, dark on white, with a quiet zone, and has been decode-tested. Files: [`assets/qr-code.svg`](assets/qr-code.svg) (print) and [`assets/qr-code.png`](assets/qr-code.png).
-After go-live, regenerate it for the live URL offline with `segno`, a build tool installed on your own computer and not a repo dependency:
-`python3 -m pip install --user segno && python3 -c "import segno; segno.make('https://YOUR-LIVE-URL/landing.html', error='h').save('qr-live.svg', scale=10, border=4)"`.
+| Stream overlay (1080 px, teal on dark) | Printable sticker (2400 px, black on white) |
+|---|---|
+| <img src="assets/qr/netsentinel-live-overlay-1080.png" width="180" alt="QR code to the NetSentinel live site, teal on dark"> | <img src="assets/qr/netsentinel-live-sticker-2400.png" width="180" alt="QR code to the NetSentinel live site, black on white"> |
+| [`assets/qr/netsentinel-live-overlay-1080.png`](assets/qr/netsentinel-live-overlay-1080.png) | [`assets/qr/netsentinel-live-sticker-2400.png`](assets/qr/netsentinel-live-sticker-2400.png) · [`assets/qr/netsentinel-live-sticker.svg`](assets/qr/netsentinel-live-sticker.svg) (vector, for print shops) |
+
+All three use error correction H and a 4-module quiet zone, and each was decode-tested to the URL above. The overlay uses light modules on a dark background. Most phone cameras read it, but test it on your stream before going live, and use the black-on-white sticker when in doubt.
+
+**Secondary: the source code.** [`assets/qr-code.svg`](assets/qr-code.svg) and [`assets/qr-code.png`](assets/qr-code.png) point to **https://github.com/Creignificent/netsentinel**.
+
+**Regenerate** offline with `segno`, a build tool you install on your own computer, not a repo dependency. Use this if the live address changes, for example to a custom domain:
+`python3 -m pip install --user segno && python3 -c "import segno; segno.make('https://NEW-URL/landing.html', error='h').save('qr-live.svg', scale=10, border=4)"`.
 Full steps are in the [Operating Guide](docs/OPERATING_GUIDE.md#qr-code).
 
 ## Limits (honest)
@@ -105,7 +115,7 @@ Full steps are in the [Operating Guide](docs/OPERATING_GUIDE.md#qr-code).
 
 ## Lifecycle
 
-DESIGN → BUILD → SECURE → TEST → VERIFY → DOCUMENT → DEPLOY → MONITOR. Current stage: **VERIFY/DOCUMENT complete. DEPLOY is prepared and waiting for approval.**
+DESIGN → BUILD → SECURE → TEST → VERIFY → DOCUMENT → DEPLOY → MONITOR. Current stage: **DEPLOYED** to https://netsentinel-five.vercel.app (approved by Terrence on 2026-11-29). Git auto-deploy is off. **MONITOR** is next: the real home-network verification in the Operating Guide.
 
 ## Project layout
 
@@ -117,7 +127,8 @@ netsentinel/
 ├── dashboard.html             # the real app (single file, zero dependencies)
 ├── helper/netsentinel_scan.py # read-only one-shot scanner (Python stdlib)
 ├── assets/icon.svg, icon.png  # project logo
-├── assets/qr-code.svg, .png   # QR code -> GitHub repo
+├── assets/qr/                 # QR codes -> live site (overlay 1080px, sticker 2400px + SVG)
+├── assets/qr-code.svg, .png   # secondary QR code -> GitHub repo
 ├── docs/
 │   ├── OPERATING_GUIDE.md     # plain-English: operate, go live, roadmap
 │   ├── OPERATIONAL_CARD.md

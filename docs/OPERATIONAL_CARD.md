@@ -1,7 +1,7 @@
 # NetSentinel Operational Card
 **Read-only, local-only home network inventory: Wi-Fi/LAN plus Bluetooth**
-Sponsored by CREIGNIFICENT LLC · Version 1.0.0 · Status: built, tested and committed. **Not deployed.**
-Standard: repo operational card (locked 2026-11-07) · Lifecycle stage: VERIFY/DOCUMENT complete, DEPLOY prepared.
+Sponsored by CREIGNIFICENT LLC · Version 1.0.0 · Status: **live at https://netsentinel-five.vercel.app** (static, deployed 2026-11-29 with approval; Git auto-deploy off).
+Standard: repo operational card (locked 2026-11-07) · Lifecycle stage: DEPLOYED. MONITOR is next.
 
 ## Purpose
 Give a non-technical person one plain-English list of every device on their home network and every Bluetooth device they choose to add. Devices they haven't seen before get a red badge and a one-line alert. v1 does discovery and alerting only. The flow is landing.html → setup.html → dashboard.html.

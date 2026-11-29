@@ -1,6 +1,8 @@
-# NetSentinel — Vercel static deploy (PREPARED, NOT EXECUTED)
+# NetSentinel — Vercel static deploy
 
-Do not run these steps until Terrence approves the deploy.
+**Current production:** https://netsentinel-five.vercel.app. This is Vercel project `netsentinel` (`prj_RTPyWCDj4yMEw82KwWNsa3oQPIYd`) on team `creigterrence-8552s-projects` (there is no Creignificent team on Vercel). The first deploy was `dpl_B1eNBvTJmbVBXBvaC2ATULA8FWny` on 2026-11-29, approved by Terrence. It was deployed from files through the Vercel API with no Git connection, so GitHub pushes do not auto-deploy. Deployment-specific `*.vercel.app` URLs sit behind Vercel Authentication; the production domain is public.
+
+Every future deploy needs Terrence's approval.
 
 ## What gets deployed
 These are static files only, with no build step, no serverless functions and no environment variables. `.vercelignore` limits the upload to:

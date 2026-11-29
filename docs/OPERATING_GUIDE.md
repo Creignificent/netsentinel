@@ -11,6 +11,8 @@ NetSentinel has two pieces:
 
 Nothing is sent to the internet, and NetSentinel can't change your router or your devices. It only looks.
 
+🌐 **Live site:** **https://netsentinel-five.vercel.app**. Open it, click **See my network**, and follow the 3 steps.
+
 ---
 
 ## Part 1 — How to operate
@@ -35,7 +37,7 @@ The scanner needs **Python 3**, a free program that many computers already have.
 Python 3 is almost always already installed. Check with `python3 --version`. If it's missing, install it with your package manager, for example `sudo apt install python3` on Ubuntu/Debian.
 
 ### Step 2. Download the scanner
-- Open the NetSentinel **setup page** (`setup.html`) and click **Download netsentinel_scan.py**, or
+- Open the NetSentinel **setup page** (https://netsentinel-five.vercel.app/setup.html, or `setup.html` in the repo) and click **Download netsentinel_scan.py**, or
 - download `helper/netsentinel_scan.py` from the GitHub repo (open the file, then click the download button).
 
 Save it to your **Downloads** folder.
@@ -55,7 +57,7 @@ Saved: C:\Users\you\Downloads\netsentinel-scan.json
 ```
 
 ### Step 4. Open the dashboard and load the file
-1. Open `dashboard.html` in **Google Chrome** or **Microsoft Edge**. Double-click it, or use the hosted link once it's live.
+1. Open the dashboard in **Google Chrome** or **Microsoft Edge**: https://netsentinel-five.vercel.app/dashboard.html, or double-click `dashboard.html` from the repo.
 2. Click **Load scan file**.
 3. Choose `netsentinel-scan.json` from your Downloads folder.
 
@@ -99,6 +101,8 @@ To keep a copy first, click **Export known list** in the same menu.
 
 ## Part 2 — How to get it live
 
+> ✅ **Status:** live at **https://netsentinel-five.vercel.app** since 2026-11-29 (Vercel project `netsentinel` on Terrence's team, `creigterrence-8552s-projects`; there is no Creignificent team on Vercel). Deployed straight from files with no Git connection, so pushes to GitHub do **not** auto-deploy. The steps below are for future updates.
+>
 > ⚠️ **Deploying needs Terrence's explicit approval every time.** These steps put the four pages, the icon and the scanner on a public website. Nothing in the repo deploys automatically.
 
 What goes online: `index.html`, `landing.html`, `setup.html`, `dashboard.html`, `assets/` and `helper/netsentinel_scan.py`. `.vercelignore` keeps everything else, like tests and docs, off the website. The live dashboard works exactly like the local file. It can't connect to anything, and people still run the scanner on their own computer.
@@ -158,19 +162,33 @@ In priority order. Each item goes through DESIGN → BUILD → SECURE → TEST �
 
 ## QR code
 
-<img src="../assets/qr-code.png" alt="QR code linking to github.com/Creignificent/netsentinel" width="200">
+### Primary: the live site
+These point to **https://netsentinel-five.vercel.app/landing.html**.
 
-- **What it points to:** `https://github.com/Creignificent/netsentinel`, the public source code.
-- **Files:** `assets/qr-code.svg` (scales to any size, best for print) and `assets/qr-code.png`.
-- **Details:** error correction level H (still scans if up to ~30% is damaged or covered), dark modules on white, with a full quiet-zone border. Both files were decode-tested.
-- **After go-live:** regenerate it so it points to the live website (see below), and keep this GitHub one as a secondary "see the source" code.
+| Use | File | Look |
+|---|---|---|
+| Stream overlay (OBS, YouTube, X) | [`assets/qr/netsentinel-live-overlay-1080.png`](../assets/qr/netsentinel-live-overlay-1080.png) | 1080 × 1080 px, teal on near-black |
+| Printed stickers and flyers | [`assets/qr/netsentinel-live-sticker-2400.png`](../assets/qr/netsentinel-live-sticker-2400.png) | 2400 × 2400 px, black on white |
+| Print shop (any size) | [`assets/qr/netsentinel-live-sticker.svg`](../assets/qr/netsentinel-live-sticker.svg) | Vector, black on white |
 
-**How to regenerate (offline, on any computer with Python).** The QR library is a build tool you install on your own computer. It is not part of NetSentinel.
+<img src="../assets/qr/netsentinel-live-sticker-2400.png" alt="QR code to the NetSentinel live site" width="200"> <img src="../assets/qr/netsentinel-live-overlay-1080.png" alt="QR code to the NetSentinel live site, stream overlay" width="200">
+
+- All three use error correction level H, so they still scan if up to ~30% is covered by a logo or a scratch. They have a full quiet-zone border and were decode-tested to the URL above.
+- **Overlay tip:** it uses light squares on a dark background. Most phone cameras read that, but test it with your phone on the actual stream layout before you go live. Keep it at least about 250 px tall on a 1080p stream.
+- **Sticker tip:** print at least 2.5 cm (1 inch) wide, and don't crop the white border.
+
+### Secondary: the source code
+[`assets/qr-code.svg`](../assets/qr-code.svg) and [`assets/qr-code.png`](../assets/qr-code.png) point to **https://github.com/Creignificent/netsentinel**. Use them for "see the code" moments.
+
+<img src="../assets/qr-code.png" alt="QR code linking to github.com/Creignificent/netsentinel" width="140">
+
+### How to regenerate (offline, on any computer with Python)
+Do this if the live address changes, for example to a custom domain. The QR library is a build tool installed on your own computer; it is not part of NetSentinel.
 ```bash
 python3 -m pip install --user segno
-python3 -c "import segno; q=segno.make('https://YOUR-LIVE-URL/landing.html', error='h'); q.save('qr-live.svg', scale=10, border=4, dark='#000000', light='#ffffff'); q.save('qr-live.png', scale=24, border=4, dark='#000000', light='#ffffff')"
+python3 -c "import segno; q=segno.make('https://NEW-URL/landing.html', error='h'); q.save('qr-live.svg', scale=10, border=4, dark='#000000', light='#ffffff'); q.save('qr-live.png', scale=48, border=4, dark='#000000', light='#ffffff')"
 ```
-Test it by scanning with your phone's camera before you print it.
+Scan the result with your phone's camera before printing.
 
 ---
 
