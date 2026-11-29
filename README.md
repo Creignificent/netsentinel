@@ -5,6 +5,8 @@
 **See every device on your home network, in plain English, and get told when something new shows up.**
 Read-only. Nothing leaves your device. Every line of code is public.
 
+> 📘 **New here? Start with the [Operating Guide](docs/OPERATING_GUIDE.md)**: how to operate it, how to get it live, and the roadmap, in plain English.
+
 NetSentinel v1 has two parts:
 
 1. **`helper/netsentinel_scan.py`**: one Python file (standard library only, Windows/macOS/Linux). It pings your home network once, reads your computer's ARP/neighbor table, and saves the result as `netsentinel-scan.json`. It has no server and no internet traffic, and it never logs in to your router.
@@ -78,7 +80,17 @@ There is a longer version with packet-capture commands in [`docs/VERIFY_WALKTHRO
 
 - [`docs/OPERATIONAL_CARD.md`](docs/OPERATIONAL_CARD.md) covers purpose, trust boundaries, current enforcement, explicit non-goals, verification points and the next secure step. It follows the 2026-11-07 repo standard.
 - [`docs/VERIFY_WALKTHROUGH.md`](docs/VERIFY_WALKTHROUGH.md) has the three acceptance checks step by step, with packet-capture commands.
-- [`docs/DEPLOY.md`](docs/DEPLOY.md) has the exact Vercel static-deploy steps. They are **prepared, not executed**.
+- [`docs/OPERATING_GUIDE.md`](docs/OPERATING_GUIDE.md) is the plain-English guide: how to operate it, how to get it live, and next steps.
+- [`docs/DEPLOY.md`](docs/DEPLOY.md) has the exact Vercel static-deploy steps.
+
+## QR code
+
+<img src="assets/qr-code.png" alt="QR code linking to github.com/Creignificent/netsentinel" width="180">
+
+This QR code points to **https://github.com/Creignificent/netsentinel**, the public source. It uses error correction H, dark on white, with a quiet zone, and has been decode-tested. Files: [`assets/qr-code.svg`](assets/qr-code.svg) (print) and [`assets/qr-code.png`](assets/qr-code.png).
+After go-live, regenerate it for the live URL offline with `segno`, a build tool installed on your own computer and not a repo dependency:
+`python3 -m pip install --user segno && python3 -c "import segno; segno.make('https://YOUR-LIVE-URL/landing.html', error='h').save('qr-live.svg', scale=10, border=4)"`.
+Full steps are in the [Operating Guide](docs/OPERATING_GUIDE.md#qr-code).
 
 ## Limits (honest)
 
@@ -105,7 +117,9 @@ netsentinel/
 ├── dashboard.html             # the real app (single file, zero dependencies)
 ├── helper/netsentinel_scan.py # read-only one-shot scanner (Python stdlib)
 ├── assets/icon.svg, icon.png  # project logo
+├── assets/qr-code.svg, .png   # QR code -> GitHub repo
 ├── docs/
+│   ├── OPERATING_GUIDE.md     # plain-English: operate, go live, roadmap
 │   ├── OPERATIONAL_CARD.md
 │   ├── VERIFY_WALKTHROUGH.md
 │   ├── DEPLOY.md
