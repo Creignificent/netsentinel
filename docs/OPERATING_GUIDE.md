@@ -156,7 +156,7 @@ In priority order. Each item goes through DESIGN → BUILD → SECURE → TEST �
    - **One-time "Home Network Check-up" (~$29–49):** a guided session or printable report for families and seniors who want help.
    - **Small-business tie-in:** offer it as a free value-add to Creignificent cleaning clients (medical offices, childcare centers), which builds trust and leads.
    - **Content:** YouTube walkthroughs and the QR code on stream overlays drive people to the free version.
-   - Avoid ads and selling data. They would break the "nothing leaves your device" promise.
+   - Avoid ads and selling data. They would break the "Nothing leaves your home network. Nothing is sent to us or anyone else." promise.
 
 ---
 

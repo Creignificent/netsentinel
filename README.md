@@ -3,7 +3,7 @@
 <img src="assets/icon.svg" alt="NetSentinel logo: a shield with an eye and Wi-Fi arcs" width="96" height="96">
 
 **See every device on your home network, in plain English, and get told when something new shows up.**
-Read-only. Nothing leaves your device. Every line of code is public.
+Nothing leaves your home network. Nothing is sent to us or anyone else. Every line of code is public.
 
 > 🌐 **Live:** **https://netsentinel-five.vercel.app** (landing → setup → dashboard). It's a static site with no network access from the pages.
 >
@@ -56,7 +56,7 @@ Trust is enforced by the code's structure and the browser, not just promised in 
 - **Nothing changes without a tap and a confirm.** Mark known, mark unknown, ignore, rename (a local nickname) and clear data each need a click plus a confirmation dialog. There is no auto-block and no background enforcement.
 - **Scanner traffic stays inside your home.** It sends ICMP pings to your own private /24 only, and refuses public ranges. If there is no `ping` command, it sends one empty UDP packet to port 9 of each local address instead, so the OS fills its ARP table. It looks up hostnames only when every configured DNS server is a private or loopback address.
 - **Local storage only.** Dashboard data lives in `localStorage` under `netsentinel.v1`. Browsers don't offer encryption for `localStorage`, so protect it with your OS account and disk encryption (BitLocker/FileVault). The scan file is plain JSON on your disk, and `netsentinel-scan.json` is gitignored.
-- **Visible promise.** The dashboard banner reads *"Read-only. Local only. Nothing leaves this device."*
+- **Visible promise.** The dashboard banner reads *"Nothing leaves your home network. Nothing is sent to us or anyone else. Every line of code is public."*
 
 ## VERIFY
 

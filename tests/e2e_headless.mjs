@@ -99,7 +99,7 @@ ok(fs.existsSync(path.join(ROOT, "helper", "netsentinel_scan.py")), "linked scan
 // 3. dashboard + real scan via file picker
 await open("dashboard.html");
 await evaluate("localStorage.clear(); location.reload(); true"); await sleep(800);
-ok(await evaluate("document.body.innerText.includes('Read-only. Local only. Nothing leaves this device.')"), "trust banner visible");
+ok(await evaluate("document.body.innerText.includes('Nothing leaves your home network. Nothing is sent to us or anyone else. Every line of code is public.')"), "trust banner visible");
 ok(await evaluate("document.body.innerText.includes('Sponsored by CREIGNIFICENT LLC')"), "sponsor footer visible");
 const { root } = await send("DOM.getDocument");
 const { nodeId } = await send("DOM.querySelector", { nodeId: root.nodeId, selector: "#scan-file" });

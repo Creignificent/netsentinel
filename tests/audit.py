@@ -83,13 +83,13 @@ def check_app():
     for name in PAGES:
         check_page(name)
     dash = (ROOT / "dashboard.html").read_text(encoding="utf-8")
-    if "Read-only. Local only. Nothing leaves this device." not in dash:
+    if "Nothing leaves your home network. Nothing is sent to us or anyone else. Every line of code is public." not in dash:
         fail("dashboard trust banner text missing")
     if "Not available: read-only by design" not in dash:
         fail("dashboard disabled block/unpair label missing")
     for name in ("landing.html", "setup.html"):
         page = (ROOT / name).read_text(encoding="utf-8")
-        if "Read-only. Nothing leaves your device. Every line of code is public." not in page:
+        if "Nothing leaves your home network. Nothing is sent to us or anyone else. Every line of code is public." not in page:
             fail("%s trust line missing" % name)
         if "Sponsored by CREIGNIFICENT LLC" not in page:
             fail("%s footer missing" % name)
